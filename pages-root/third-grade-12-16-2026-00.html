@@ -1,0 +1,3104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nihongo Quest - Third Grade</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js for Celebratory Sound Effects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Friendly Kid-Oriented & Japanese Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Nunito', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif'],
+            jp: ['"M PLUS Rounded 1c"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #ecfdf5 0%, #f0f9ff 50%, #fffbeb 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Duolingo-style 3D tactile buttons */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    /* Fun animations */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes streakPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .animate-streak {
+      animation: streakPulse 0.6s ease-in-out 2;
+    }
+
+    /* SVG Stroke Draw Animation for Study Dojo */
+    @keyframes drawStroke {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Drawing Canvas Touch Lock */
+    #writing-canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="text-slate-800 selection:bg-emerald-200">
+  <!-- Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Celebratory Streak Toast -->
+  <div id="streak-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-none">
+    <div class="bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-display font-bold px-6 py-3 rounded-full shadow-xl border-2 border-white flex items-center gap-2 text-base sm:text-lg animate-pop">
+      <span id="streak-banner-icon" class="text-2xl">🔥</span>
+      <span id="streak-banner-text">3 in a row! Amazing!</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-emerald-100 shadow-sm">
+    <div class="max-w-3xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand / Home Button -->
+      <button onclick="app.goHome()" class="flex items-center gap-2 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xl shadow-md group-hover:scale-105 transition-transform">
+          🐕
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-bold text-emerald-700 text-base sm:text-lg">Nihongo Quest</span>
+            <span class="bg-amber-100 text-amber-800 border border-amber-300 font-display font-bold text-[10px] sm:text-xs px-2 py-0.5 rounded-full">3rd Grade</span>
+          </div>
+          <div class="text-[11px] font-bold text-slate-400 hidden sm:block">Katakana, Animals &amp; Writing Adventure</div>
+        </div>
+      </button>
+
+      <!-- Stats & Quick Toggles -->
+      <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+        <!-- Week / Date Section Switcher -->
+        <div class="relative">
+          <select id="section-selector" onchange="app.switchSection(this.value)" aria-label="Select Homework Week" class="appearance-none bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 text-emerald-700 font-display font-bold text-xs sm:text-sm rounded-xl pl-2.5 pr-7 py-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-300 transition-colors">
+            <!-- Populated dynamically by JS -->
+          </select>
+          <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-emerald-600 text-[10px]">▼</span>
+        </div>
+
+        <!-- XP Pill -->
+        <div class="flex items-center gap-1 bg-amber-50 border-2 border-amber-200 px-2.5 py-1.5 rounded-xl font-display font-bold text-amber-600 text-xs sm:text-sm" title="Total Points (XP)">
+          <span>⭐</span>
+          <span id="header-xp">0</span>
+        </div>
+
+        <!-- Romaji Hint Toggle -->
+        <button id="btn-romaji" onclick="app.toggleRomaji()" class="bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-sky-700 font-display font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl transition-colors" title="Toggle English reading hints (Romaji)">
+          ABC: OFF
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound" onclick="app.toggleSound()" class="bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 text-slate-700 font-bold text-sm px-2.5 py-1.5 rounded-xl transition-colors" title="Toggle Sound Effects">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-3xl mx-auto px-3 sm:px-5 py-5 sm:py-7 pb-16">
+
+    <!-- ==================== VIEW 1: HOME / LESSON PATH ==================== -->
+    <section id="view-home" class="space-y-5">
+      <!-- Hero Welcome Card -->
+      <div class="bg-white rounded-3xl border-2 border-emerald-100 shadow-md p-5 sm:p-6 relative overflow-hidden">
+        <div class="flex items-start justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-block bg-emerald-100 text-emerald-800 font-display font-bold text-xs px-3 py-1 rounded-full">
+              ⚡ 3rd Grade • Short Dynamic Lessons
+            </span>
+            <h1 id="home-greeting" class="font-display font-bold text-2xl sm:text-3xl text-slate-800">
+              Welcome to Nihongo Quest!
+            </h1>
+            <p id="home-subtitle" class="text-sm sm:text-base text-slate-600 font-medium leading-relaxed">
+              Learn your Katakana characters, animal names, 「ワ」 words, and Zodiac sentences!
+            </p>
+          </div>
+          <div class="text-5xl sm:text-6xl animate-float shrink-0 select-none">🐕</div>
+        </div>
+
+        <!-- Mastery Progress Bar / Stats -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-5">
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 text-center">
+            <div id="stat-familiar" class="font-display font-bold text-2xl text-emerald-600">0</div>
+            <div class="text-xs font-bold text-emerald-700">💪 Familiar</div>
+          </div>
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-center">
+            <div id="stat-learning" class="font-display font-bold text-2xl text-amber-600">0</div>
+            <div class="text-xs font-bold text-amber-700">🎯 Practicing</div>
+          </div>
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-center">
+            <div id="stat-new" class="font-display font-bold text-2xl text-sky-600">0</div>
+            <div class="text-xs font-bold text-sky-700">✨ New to Learn</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Word Dictionary, Katakana Writing Dojo & Sentence Tips -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button onclick="app.openStudyModal('vocab')" class="btn-3d bg-white hover:bg-sky-50 text-sky-700 font-display font-bold py-3.5 px-4 rounded-2xl border-2 border-sky-200 border-b-4 shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base">
+          <span>📖</span> Word Dictionary
+        </button>
+        <button onclick="app.openStudyModal('katakana')" class="btn-3d bg-white hover:bg-emerald-50 text-emerald-700 font-display font-bold py-3.5 px-4 rounded-2xl border-2 border-emerald-200 border-b-4 shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base">
+          <span>✍️</span> Writing Dojo
+        </button>
+        <button onclick="app.openStudyModal('grammar')" class="btn-3d bg-white hover:bg-purple-50 text-purple-700 font-display font-bold py-3.5 px-4 rounded-2xl border-2 border-purple-200 border-b-4 shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base">
+          <span>🧩</span> Zodiac &amp; Tips
+        </button>
+      </div>
+
+      <!-- Duolingo-Style Lesson Path -->
+      <div class="bg-white rounded-3xl border-2 border-emerald-100 shadow-md p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display font-bold text-xl text-slate-800 flex items-center gap-2">
+            <span>🗺️</span> Your Lesson Path
+          </h2>
+          <button onclick="app.openResetModal()" class="text-xs font-bold text-slate-400 hover:text-rose-500 transition-colors">
+            Reset Progress
+          </button>
+        </div>
+
+        <div id="lesson-path-container" class="flex flex-col gap-3.5">
+          <!-- Lesson cards rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE LESSON ==================== -->
+    <section id="view-lesson" class="hidden space-y-4">
+      <!-- Top Lesson Status Bar -->
+      <div class="bg-white rounded-2xl border-2 border-emerald-100 p-3.5 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="app.confirmQuitLesson()" class="text-slate-400 hover:text-rose-500 font-bold text-sm px-2 py-1 rounded-lg hover:bg-rose-50 transition-colors">
+            ✕ Quit
+          </button>
+
+          <div id="lesson-title-bar" class="font-display font-bold text-sm sm:text-base text-emerald-700 text-center">
+            Lesson 1
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Timer -->
+            <div class="bg-slate-100 text-slate-600 font-display font-bold text-xs sm:text-sm px-2.5 py-1 rounded-xl flex items-center gap-1">
+              <span>⏱️</span>
+              <span id="lesson-timer">0:00</span>
+            </div>
+            <!-- Streak -->
+            <div id="lesson-streak-pill" class="bg-orange-50 border border-orange-200 text-orange-600 font-display font-bold text-xs sm:text-sm px-2.5 py-1 rounded-xl flex items-center gap-1">
+              <span>🔥</span>
+              <span id="lesson-streak">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="lesson-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="question-card" class="bg-white rounded-3xl border-2 border-emerald-100 shadow-md p-5 sm:p-7 space-y-5">
+        <!-- Badges Row -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span id="q-type-badge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-700">
+            Vocabulary
+          </span>
+          <span id="q-adaptive-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-700">
+            ✨ New Discovery
+          </span>
+        </div>
+
+        <!-- Instruction & Prompt -->
+        <div class="text-center space-y-2">
+          <p id="q-instruction" class="text-sm sm:text-base font-bold text-slate-500">
+            What does this word mean?
+          </p>
+
+          <div id="q-emoji" class="text-5xl sm:text-6xl select-none">🐴</div>
+
+          <div class="flex items-center justify-center gap-3 flex-wrap">
+            <h2 id="q-prompt-main" class="font-jp font-extrabold text-2xl sm:text-4xl text-slate-800 leading-snug">
+              ウマ
+            </h2>
+            <button id="btn-speak-prompt" onclick="app.speakCurrentPrompt()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-700 border-2 border-sky-300 border-b-4 w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0" title="Listen in Japanese">
+              🔊
+            </button>
+          </div>
+
+          <p id="q-prompt-sub" class="text-sm sm:text-base font-bold text-emerald-600">
+            うま (uma)
+          </p>
+        </div>
+
+        <!-- Mode A: Multiple Choice Options -->
+        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <!-- Choice buttons injected here -->
+        </div>
+
+        <!-- Mode B: Tile Builder (Animal Katakana Speller & Zodiac Sentences) -->
+        <div id="builder-area" class="hidden space-y-4 pt-2">
+          <!-- Answer Drop Zone -->
+          <div class="min-h-[68px] bg-emerald-50/70 border-2 border-dashed border-emerald-300 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2" id="builder-dropzone">
+            <span class="text-sm text-emerald-500 font-bold">Tap the Japanese tiles below in order!</span>
+          </div>
+
+          <!-- Tile Bank -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5" id="builder-bank">
+            <!-- Tiles injected here -->
+          </div>
+
+          <!-- Builder Controls -->
+          <div class="flex items-center justify-center gap-3 pt-1">
+            <button id="btn-builder-clear" onclick="app.clearBuilder()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-600 font-display font-bold px-4 py-2.5 rounded-xl border-2 border-slate-300 border-b-4 text-sm">
+              ↺ Clear
+            </button>
+            <button id="btn-builder-check" onclick="app.checkBuilderAnswer()" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-105 text-white font-display font-bold px-7 py-2.5 rounded-xl border-2 border-teal-800 border-b-4 text-sm sm:text-base">
+              Check Answer ✓
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode C: Interactive Katakana Writing Pad (Teach & Test!) -->
+        <div id="writing-area" class="hidden space-y-3.5 pt-1">
+          <!-- Mode & Stroke Progress Pills -->
+          <div class="flex items-center justify-between max-w-[290px] mx-auto gap-2">
+            <span id="writing-mode-pill" class="text-xs font-display font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">
+              🧠 Memory Test
+            </span>
+            <div id="writing-stroke-dots" class="flex items-center gap-1.5">
+              <!-- Stroke progress dots injected by JS -->
+            </div>
+          </div>
+
+          <!-- Genkouyoushi Practice Square Canvas -->
+          <div class="flex justify-center">
+            <div id="writing-canvas-wrap" class="relative bg-amber-50/50 rounded-3xl border-4 border-emerald-300 shadow-inner p-1.5">
+              <canvas id="writing-canvas" width="276" height="276" class="rounded-2xl bg-white cursor-crosshair block"></canvas>
+            </div>
+          </div>
+
+          <!-- Live Stroke Coach Message -->
+          <p id="writing-coach-msg" class="text-center text-xs sm:text-sm font-bold text-slate-600 min-h-[20px]">
+            Draw Stroke 1 inside the box!
+          </p>
+
+          <!-- Writing Controls -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button id="btn-writing-animate" onclick="WritingPad.playDemoAnimation()" class="btn-3d bg-sky-50 hover:bg-sky-100 text-sky-700 font-display font-bold px-3.5 py-2 rounded-xl border-2 border-sky-300 border-b-4 text-xs sm:text-sm">
+              ▶ Watch Strokes
+            </button>
+            <button id="btn-writing-guide" onclick="WritingPad.toggleGuide()" class="btn-3d bg-amber-50 hover:bg-amber-100 text-amber-800 font-display font-bold px-3.5 py-2 rounded-xl border-2 border-amber-300 border-b-4 text-xs sm:text-sm">
+              👀 Show Guide
+            </button>
+            <button id="btn-writing-clear" onclick="WritingPad.resetCurrentAttempt()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-600 font-display font-bold px-3.5 py-2 rounded-xl border-2 border-slate-300 border-b-4 text-xs sm:text-sm">
+              ↺ Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-2 animate-pop">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div id="feedback-title" class="font-display font-bold text-lg flex items-center gap-2">
+                🎉 Awesome! +15 XP
+              </div>
+              <p id="feedback-explain" class="text-sm font-semibold leading-relaxed">
+                Explanation goes here.
+              </p>
+            </div>
+            <button id="btn-next-q" onclick="app.nextQuestion()" class="btn-3d shrink-0 bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-emerald-700 border-b-4 text-base">
+              Continue →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: LESSON SUMMARY ==================== -->
+    <section id="view-summary" class="hidden">
+      <div class="bg-white rounded-3xl border-2 border-amber-200 shadow-lg p-6 sm:p-8 text-center space-y-6 animate-pop">
+        <div class="text-6xl sm:text-7xl animate-float">🏆</div>
+        <div class="space-y-1">
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-slate-800">Lesson Complete!</h2>
+          <p id="summary-subtitle" class="text-slate-600 font-bold text-base">
+            Incredible work! You are a Japanese superstar!
+          </p>
+        </div>
+
+        <!-- Score Cards -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5">
+            <div id="summary-xp" class="font-display font-bold text-2xl sm:text-3xl text-amber-600">+150</div>
+            <div class="text-xs font-bold text-amber-700 mt-0.5">⭐ Points Earned</div>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5">
+            <div id="summary-accuracy" class="font-display font-bold text-2xl sm:text-3xl text-emerald-600">92%</div>
+            <div class="text-xs font-bold text-emerald-700 mt-0.5">🎯 Accuracy</div>
+          </div>
+          <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3.5">
+            <div id="summary-time" class="font-display font-bold text-2xl sm:text-3xl text-indigo-600">2:40</div>
+            <div class="text-xs font-bold text-indigo-700 mt-0.5">⏱️ Time</div>
+          </div>
+        </div>
+
+        <!-- Adaptive Breakdown Box -->
+        <div id="summary-adaptive-note" class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-left text-sm text-sky-900 leading-relaxed">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Next Actions -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+          <button onclick="app.startNextLesson()" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-105 text-white font-display font-bold px-7 py-3.5 rounded-2xl border-2 border-teal-700 border-b-4 text-base sm:text-lg">
+            🚀 Start Next Lesson
+          </button>
+          <button onclick="app.goHome()" class="btn-3d bg-white hover:bg-slate-50 text-slate-700 font-display font-bold px-6 py-3.5 rounded-2xl border-2 border-slate-300 border-b-4 text-base">
+            🗺️ Back to Map
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== STUDY DOJO MODAL (VOCAB / KATAKANA WRITING / ZODIAC & DIARY) ==================== -->
+  <div id="study-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl border-2 border-emerald-100 shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden animate-pop">
+      <!-- Modal Header -->
+      <div class="p-4 sm:p-5 bg-emerald-50 border-b-2 border-emerald-100 flex items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5 sm:gap-2">
+          <button id="tab-vocab" onclick="app.switchStudyTab('vocab')" class="px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-emerald-600 text-white">
+            📖 Words
+          </button>
+          <button id="tab-katakana" onclick="app.switchStudyTab('katakana')" class="px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-emerald-700">
+            ✍️ Katakana Dojo
+          </button>
+          <button id="tab-writing" onclick="app.switchStudyTab('writing')" class="px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-amber-600">
+            ❄️ Winter Diary
+          </button>
+          <button id="tab-grammar" onclick="app.switchStudyTab('grammar')" class="px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-purple-600">
+            🧩 Zodiac Tips
+          </button>
+        </div>
+        <button onclick="app.closeStudyModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-100 text-slate-500 hover:text-rose-600 font-bold flex items-center justify-center shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div id="study-modal-body" class="p-4 sm:p-5 overflow-y-auto flex-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET CONFIRMATION MODAL ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-2 border-rose-200 shadow-2xl max-w-sm w-full p-6 text-center space-y-4 animate-pop">
+      <div class="text-4xl">🔄</div>
+      <h3 class="font-display font-bold text-xl text-slate-800">Reset 3rd Grade Progress?</h3>
+      <p class="text-sm text-slate-600 font-medium">
+        This will clear your 3rd Grade XP, streaks, and lesson progress so you can start fresh.
+      </p>
+      <div class="flex gap-3 justify-center pt-1">
+        <button onclick="app.closeResetModal()" class="btn-3d flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold py-2.5 rounded-xl border-2 border-slate-300 border-b-4">
+          Cancel
+        </button>
+        <button onclick="app.confirmReset()" class="btn-3d flex-1 bg-rose-500 hover:bg-rose-600 text-white font-display font-bold py-2.5 rounded-xl border-2 border-rose-700 border-b-4">
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. THIRD GRADE HOMEWORK #14 DATA (JAN 4, 2027)
+          - HW #14.1: 「ワ」 Words (Q1), Katakana Animals (Q2), Zodiac Sentences (Q3)
+          - HW #14.2: Winter Break Diary Word Bank (ふゆやすみにしたこと)
+          - カタカナれんしゅう (2): サ・シ・ス・セ・ソ・タ・チ・ツ・テ・ト (+ ワ)
+       ========================================================================= */
+
+    // Separate storage key so 3rd Grade and 5th Grade progress never collide!
+    const STORAGE_KEY = 'nihongo_quest_g3_v1_state';
+
+    // Core Vocabulary for HW #14.1 + Starter Words for Katakana Practice
+    const HW14_VOCAB = [
+      // Q1: Words that start with 「ワ」 (Write 3 things that start with ワ!)
+      { id: 'g3_v_wani', jp: 'ワニ', hira: 'わに', romaji: 'wani', en: 'Alligator / Crocodile', emoji: '🐊', group: 'wa_words', startsWith: 'ワ', note: 'Starts with ワ!' },
+      { id: 'g3_v_washi', jp: 'ワシ', hira: 'わし', romaji: 'washi', en: 'Eagle', emoji: '🦅', group: 'wa_words', startsWith: 'ワ', note: 'Starts with ワ! (Uses ワ + シ)' },
+      { id: 'g3_v_waffuru', jp: 'ワッフル', hira: 'わっふる', romaji: 'waffuru', en: 'Waffle', emoji: '🧇', group: 'wa_words', startsWith: 'ワ', note: 'Starts with ワ!' },
+      { id: 'g3_v_wanpiisu', jp: 'ワンピース', hira: 'わんぴーす', romaji: 'wanpiisu', en: 'One-piece Dress', emoji: '👗', group: 'wa_words', startsWith: 'ワ', note: 'Starts with ワ!' },
+      { id: 'g3_v_wakame', jp: 'ワカメ', hira: 'わかめ', romaji: 'wakame', en: 'Seaweed (Wakame)', emoji: '🌿', group: 'wa_words', startsWith: 'ワ', note: 'Starts with ワ!' },
+
+      // Q2: 6 Picture Animals to write in Katakana
+      { id: 'g3_v_uma', jp: 'ウマ', hira: 'うま', romaji: 'uma', en: 'Horse', emoji: '🐴', group: 'animals', tiles: ['ウ', 'マ'], distractors: ['ワ', 'ム', 'ア'] },
+      { id: 'g3_v_ushi', jp: 'ウシ', hira: 'うし', romaji: 'ushi', en: 'Cow', emoji: '🐄', group: 'animals', tiles: ['ウ', 'シ'], distractors: ['ツ', 'ワ', 'ソ'] },
+      { id: 'g3_v_kangaruu', jp: 'カンガルー', hira: 'かんがるー', romaji: 'kangaruu', en: 'Kangaroo', emoji: '🦘', group: 'animals', tiles: ['カ', 'ン', 'ガ', 'ル', 'ー'], distractors: ['ソ', 'シ', 'レ'] },
+      { id: 'g3_v_hitsuji', jp: 'ヒツジ', hira: 'ひつじ', romaji: 'hitsuji', en: 'Sheep', emoji: '🐑', group: 'animals', tiles: ['ヒ', 'ツ', 'ジ'], distractors: ['シ', 'ソ', 'ヅ'] },
+      { id: 'g3_v_koara', jp: 'コアラ', hira: 'こあら', romaji: 'koara', en: 'Koala', emoji: '🐨', group: 'animals', tiles: ['コ', 'ア', 'ラ'], distractors: ['ユ', 'マ', 'フ'] },
+      { id: 'g3_v_zou', jp: 'ゾウ', hira: 'ぞう', romaji: 'zou', en: 'Elephant', emoji: '🐘', group: 'animals', tiles: ['ゾ', 'ウ'], distractors: ['ソ', 'ン', 'ワ'] },
+
+      // Q3: Zodiac Animals & Sentence Words
+      { id: 'g3_v_inoshishi', jp: 'イノシシ', hira: 'いのしし', romaji: 'inoshishi', en: 'Wild Boar', emoji: '🐗', group: 'zodiac', tiles: ['イ', 'ノ', 'シ', 'シ'], distractors: ['ツ', 'ソ', 'ン'] },
+      { id: 'g3_v_nezumi', jp: 'ネズミ', hira: 'ねずみ', romaji: 'nezumi', en: 'Mouse / Rat', emoji: '🐭', group: 'zodiac', tiles: ['ネ', 'ズ', 'ミ'], distractors: ['ス', 'ヌ', 'シ'] },
+      { id: 'g3_v_rainen', jp: 'らいねん', hira: 'らいねん', romaji: 'rainen', en: 'Next year', emoji: '🗓️', group: 'zodiac' },
+      { id: 'g3_v_boku', jp: 'ぼく', hira: 'ぼく', romaji: 'boku', en: 'I / Me (boy)', emoji: '👦', group: 'zodiac' },
+      { id: 'g3_v_okaasan', jp: 'おかあさん', hira: 'おかあさん', romaji: 'okaasan', en: 'Mom / Mother', emoji: '👩', group: 'zodiac' },
+      { id: 'g3_v_otousan', jp: 'おとうさん', hira: 'おとうさん', romaji: 'otousan', en: 'Dad / Father', emoji: '👨', group: 'zodiac' },
+
+      // Starter Vocabulary for the 10 Katakana Practice Sheet Characters (サ〜ト)
+      { id: 'g3_v_sakkaa', jp: 'サッカー', hira: 'さっかー', romaji: 'sakkaa', en: 'Soccer', emoji: '⚽', group: 'kata_words', startsWith: 'サ', note: 'Starts with サ!' },
+      { id: 'g3_v_shimauma', jp: 'シマウマ', hira: 'しまうま', romaji: 'shimauma', en: 'Zebra', emoji: '🦓', group: 'kata_words', startsWith: 'シ', note: 'Starts with シ!' },
+      { id: 'g3_v_suika', jp: 'スイカ', hira: 'すいか', romaji: 'suika', en: 'Watermelon', emoji: '🍉', group: 'kata_words', startsWith: 'ス', note: 'Starts with ス!' },
+      { id: 'g3_v_seetaa', jp: 'セーター', hira: 'せーたー', romaji: 'seetaa', en: 'Sweater', emoji: '🧥', group: 'kata_words', startsWith: 'セ', note: 'Starts with セ!' },
+      { id: 'g3_v_sofutokuriimu', jp: 'ソフトクリーム', hira: 'そふとくりーむ', romaji: 'sofuto kuriimu', en: 'Soft-serve Ice Cream', emoji: '🍦', group: 'kata_words', startsWith: 'ソ', note: 'Starts with ソ!' },
+      { id: 'g3_v_tako', jp: 'タコ', hira: 'たこ', romaji: 'tako', en: 'Octopus', emoji: '🐙', group: 'kata_words', startsWith: 'タ', note: 'Starts with タ!' },
+      { id: 'g3_v_chiizu', jp: 'チーズ', hira: 'ちーず', romaji: 'chiizu', en: 'Cheese', emoji: '🧀', group: 'kata_words', startsWith: 'チ', note: 'Starts with チ!' },
+      { id: 'g3_v_tsuna', jp: 'ツナ', hira: 'つな', romaji: 'tsuna', en: 'Tuna', emoji: '🐟', group: 'kata_words', startsWith: 'ツ', note: 'Starts with ツ!' },
+      { id: 'g3_v_terebi', jp: 'テレビ', hira: 'てれび', romaji: 'terebi', en: 'TV / Television', emoji: '📺', group: 'kata_words', startsWith: 'テ', note: 'Starts with テ!' },
+      { id: 'g3_v_tomato', jp: 'トマト', hira: 'とまと', romaji: 'tomato', en: 'Tomato', emoji: '🍅', group: 'kata_words', startsWith: 'ト', note: 'Starts with ト!' }
+    ];
+
+    /* =========================================================================
+       1B. KATAKANA CHARACTERS & STROKE-ORDER PATHS (0..100 NORMALIZED GRID)
+           Matches standard Japanese elementary school kakijun!
+       ========================================================================= */
+
+    const KATAKANA_CHARS = [
+      {
+        id: 'k_wa',
+        char: 'ワ',
+        hira: 'わ',
+        romaji: 'wa',
+        row: 'ワ (HW #14.1)',
+        exampleWord: 'ワニ (Alligator)',
+        exampleEmoji: '🐊',
+        tip: 'Stroke 1 goes short down on the left. Stroke 2 goes across the top and curves smoothly down-left!',
+        confusables: ['タ', 'ス', 'セ'],
+        strokes: [
+          [[23, 25], [25, 50]],
+          [[24, 26], [77, 26], [73, 48], [62, 69], [39, 86]]
+        ]
+      },
+      {
+        id: 'k_sa',
+        char: 'サ',
+        hira: 'さ',
+        romaji: 'sa',
+        row: 'サ Row',
+        exampleWord: 'サッカー (Soccer)',
+        exampleEmoji: '⚽',
+        tip: '1: Horizontal bar across. 2: Short left vertical. 3: Taller right vertical curving left at the bottom!',
+        confusables: ['セ', 'チ', 'ケ'],
+        strokes: [
+          [[15, 39], [85, 39]],
+          [[35, 19], [35, 58]],
+          [[66, 17], [66, 52], [61, 71], [43, 87]]
+        ]
+      },
+      {
+        id: 'k_shi',
+        char: 'シ',
+        hira: 'し',
+        romaji: 'shi',
+        row: 'サ Row',
+        exampleWord: 'シマウマ (Zebra)',
+        exampleEmoji: '🦓',
+        tip: 'Look-alike alert! シ stacks 2 sideways ticks down the LEFT, then sweeps UP from bottom-left to top-right!',
+        confusables: ['ツ', 'ソ', 'ン'],
+        strokes: [
+          [[24, 23], [41, 31]],
+          [[18, 45], [35, 53]],
+          [[23, 83], [47, 72], [67, 54], [82, 30]]
+        ]
+      },
+      {
+        id: 'k_su',
+        char: 'ス',
+        hira: 'す',
+        romaji: 'su',
+        row: 'サ Row',
+        exampleWord: 'スイカ (Watermelon)',
+        exampleEmoji: '🍉',
+        tip: 'Stroke 1 goes across the top then slides down-left in one piece. Stroke 2 kicks out down-right!',
+        confusables: ['ヌ', 'フ', 'マ'],
+        strokes: [
+          [[24, 24], [73, 24], [57, 53], [39, 73], [20, 86]],
+          [[54, 55], [69, 69], [82, 84]]
+        ]
+      },
+      {
+        id: 'k_se',
+        char: 'セ',
+        hira: 'せ',
+        romaji: 'se',
+        row: 'サ Row',
+        exampleWord: 'セーター (Sweater)',
+        exampleEmoji: '🧥',
+        tip: 'Stroke 1 goes across and hooks down-left. Stroke 2 goes down and curves flat to the right!',
+        confusables: ['サ', 'ヒ', 'ヤ'],
+        strokes: [
+          [[16, 43], [82, 37], [64, 56]],
+          [[38, 17], [38, 69], [43, 79], [56, 81], [79, 79]]
+        ]
+      },
+      {
+        id: 'k_so',
+        char: 'ソ',
+        hira: 'そ',
+        romaji: 'so',
+        row: 'サ Row',
+        exampleWord: 'ソフトクリーム (Ice Cream)',
+        exampleEmoji: '🍦',
+        tip: 'Look-alike alert! ソ lines up at the TOP, and Stroke 2 sweeps DOWN from top-right to bottom-left!',
+        confusables: ['ン', 'ツ', 'シ'],
+        strokes: [
+          [[26, 24], [37, 45]],
+          [[76, 22], [66, 49], [51, 70], [30, 86]]
+        ]
+      },
+      {
+        id: 'k_ta',
+        char: 'タ',
+        hira: 'た',
+        romaji: 'ta',
+        row: 'タ Row',
+        exampleWord: 'タコ (Octopus)',
+        exampleEmoji: '🐙',
+        tip: '1: Short diagonal left. 2: Across and long curve down-left. 3: Little diagonal tick inside!',
+        confusables: ['ク', 'ヌ', 'ワ'],
+        strokes: [
+          [[46, 16], [23, 49]],
+          [[41, 27], [75, 27], [64, 55], [48, 74], [28, 88]],
+          [[36, 48], [55, 62]]
+        ]
+      },
+      {
+        id: 'k_chi',
+        char: 'チ',
+        hira: 'ち',
+        romaji: 'chi',
+        row: 'タ Row',
+        exampleWord: 'チーズ (Cheese)',
+        exampleEmoji: '🧀',
+        tip: 'Secret pro tip: Stroke 1 at the top sweeps RIGHT to LEFT! Stroke 2 goes left to right, Stroke 3 curves down-left.',
+        confusables: ['テ', 'サ', 'ナ'],
+        strokes: [
+          [[69, 18], [30, 29]],
+          [[17, 48], [83, 48]],
+          [[52, 25], [52, 58], [46, 75], [30, 88]]
+        ]
+      },
+      {
+        id: 'k_tsu',
+        char: 'ツ',
+        hira: 'つ',
+        romaji: 'tsu',
+        row: 'タ Row',
+        exampleWord: 'ツナ (Tuna)',
+        exampleEmoji: '🐟',
+        tip: 'Look-alike alert! ツ puts 2 vertical ticks across the TOP, then Stroke 3 drops DOWN from top-right!',
+        confusables: ['シ', 'ソ', 'ン'],
+        strokes: [
+          [[23, 23], [31, 43]],
+          [[46, 20], [53, 40]],
+          [[79, 24], [69, 52], [53, 72], [30, 86]]
+        ]
+      },
+      {
+        id: 'k_te',
+        char: 'テ',
+        hira: 'て',
+        romaji: 'te',
+        row: 'タ Row',
+        exampleWord: 'テレビ (TV)',
+        exampleEmoji: '📺',
+        tip: '1: Shorter top bar. 2: Longer middle bar. 3: Curve down-left starting from the middle bar!',
+        confusables: ['チ', 'ラ', 'ナ'],
+        strokes: [
+          [[28, 22], [72, 22]],
+          [[16, 44], [84, 44]],
+          [[52, 44], [52, 65], [45, 79], [29, 88]]
+        ]
+      },
+      {
+        id: 'k_to',
+        char: 'ト',
+        hira: 'と',
+        romaji: 'to',
+        row: 'タ Row',
+        exampleWord: 'トマト (Tomato)',
+        exampleEmoji: '🍅',
+        tip: '1: Straight tall vertical line down. 2: Short side branch slanting down-right from the middle!',
+        confusables: ['イ', 'ヒ', 'ナ'],
+        strokes: [
+          [[39, 16], [39, 86]],
+          [[39, 45], [73, 64]]
+        ]
+      }
+    ];
+
+    // Katakana Animal Speller Challenges (Directly matches HW #14.1 Question ②!)
+    const ANIMAL_SPELLING_ITEMS = HW14_VOCAB.filter(v => v.group === 'animals').map(v => ({
+      id: `sp_${v.id}`,
+      en: v.en,
+      emoji: v.emoji,
+      jp: v.jp,
+      hira: v.hira,
+      romaji: v.romaji,
+      tokens: v.tiles,
+      distractors: v.distractors
+    }));
+
+    // Zodiac & Sentence Unscrambling Challenges (Directly matches HW #14.1 Question ③!)
+    const HW14_SENTENCES = [
+      {
+        id: 'g3_s_sheep_year',
+        en: 'Next year is the Year of the Sheep. (Worksheet #3-1)',
+        hint: 'らいねん = next year, ヒツジどし = Year of the Sheep',
+        tokens: ['らいねん', 'は', 'ヒツジどし', 'です'],
+        distractors: ['ウマどし', 'ぼく'],
+        speech: 'らいねんはひつじどしです',
+        romaji: 'Rainen wa hitsujidoshi desu.'
+      },
+      {
+        id: 'g3_s_horse_year',
+        en: 'I am (born in) the Year of the Horse. (Worksheet #3-2)',
+        hint: 'ぼく = I / me, ウマどし = Year of the Horse',
+        tokens: ['ぼく', 'は', 'ウマどし', 'です'],
+        distractors: ['らいねん', 'ネズミどし'],
+        speech: 'ぼくはうまどしです',
+        romaji: 'Boku wa umadoshi desu.'
+      },
+      {
+        id: 'g3_s_mom_boar',
+        en: 'Mom is (born in) the Year of the Boar. (Worksheet #3-3)',
+        hint: 'おかあさん = Mom, イノシシどし = Year of the Boar',
+        tokens: ['おかあさん', 'は', 'イノシシどし', 'です'],
+        distractors: ['おとうさん', 'ヒツジどし'],
+        speech: 'おかあさんはいのししどしです',
+        romaji: 'Okaasan wa inoshishidoshi desu.'
+      },
+      {
+        id: 'g3_s_dad_mouse',
+        en: 'Dad is (born in) the Year of the Mouse. (Worksheet #3-4)',
+        hint: 'おとうさん = Dad, ネズミどし = Year of the Mouse',
+        tokens: ['おとうさん', 'は', 'ネズミどし', 'です'],
+        distractors: ['おかあさん', 'ウマどし'],
+        speech: 'おとうさんはねずみどしです',
+        romaji: 'Otousan wa nezumidoshi desu.'
+      },
+      {
+        id: 'g3_s_this_year_horse',
+        en: 'This year is the Year of the Horse.',
+        hint: 'ことし = this year, ウマどし = Year of the Horse',
+        tokens: ['ことし', 'は', 'ウマどし', 'です'],
+        distractors: ['らいねん', 'イノシシどし'],
+        speech: 'ことしはうまどしです',
+        romaji: 'Kotoshi wa umadoshi desu.'
+      }
+    ];
+
+    // Optional Winter Break Diary Word Bank (Directly helps with HW #14.2: ふゆやすみにしたこと!)
+    const HW14_DIARY_VOCAB = [
+      // Things, Places & People
+      { id: 'g3_dw_fuyuyasumi', jp: 'ふゆやすみ', hira: 'ふゆやすみ', romaji: 'fuyuyasumi', en: 'Winter break', emoji: '❄️', topic: 'nouns', pos: 'When' },
+      { id: 'g3_dw_kazoku', jp: 'かぞく', hira: 'かぞく', romaji: 'kazoku', en: 'Family', emoji: '👨‍👩‍👧‍👦', topic: 'nouns', pos: 'Who' },
+      { id: 'g3_dw_tomodachi', jp: 'ともだち', hira: 'ともだち', romaji: 'tomodachi', en: 'Friend', emoji: '🤝', topic: 'nouns', pos: 'Who' },
+      { id: 'g3_dw_yuki', jp: 'ゆき', hira: 'ゆき', romaji: 'yuki', en: 'Snow', emoji: '⛄', topic: 'nouns', pos: 'Noun' },
+      { id: 'g3_dw_sukii', jp: 'スキー', hira: 'すきー', romaji: 'sukii', en: 'Skiing (Starts with ス!)', emoji: '🎿', topic: 'nouns', pos: 'Katakana' },
+      { id: 'g3_dw_sukeeto', jp: 'スケート', hira: 'すけーと', romaji: 'sukeeto', en: 'Ice skating (Starts with ス!)', emoji: '⛸️', topic: 'nouns', pos: 'Katakana' },
+      { id: 'g3_dw_geemu', jp: 'ゲーム', hira: 'げーむ', romaji: 'geemu', en: 'Video game', emoji: '🎮', topic: 'nouns', pos: 'Katakana' },
+      { id: 'g3_dw_eiga', jp: 'えいが', hira: 'えいが', romaji: 'eiga', en: 'Movie', emoji: '🎬', topic: 'nouns', pos: 'Noun' },
+      { id: 'g3_dw_keeki', jp: 'ケーキ', hira: 'けーき', romaji: 'keeki', en: 'Cake', emoji: '🍰', topic: 'nouns', pos: 'Katakana' },
+      { id: 'g3_dw_purezento', jp: 'プレゼント', hira: 'ぷれぜんと', romaji: 'purezento', en: 'Present / Gift', emoji: '🎁', topic: 'nouns', pos: 'Katakana' },
+
+      // Past-Tense Actions (What I DID!)
+      { id: 'g3_dw_ikimashita', jp: 'いきました', hira: 'いきました', romaji: 'ikimashita', en: 'Went (e.g. ___ に いきました)', emoji: '🚗', topic: 'verbs', pos: 'Past Verb' },
+      { id: 'g3_dw_asobimashita', jp: 'あそびました', hira: 'あそびました', romaji: 'asobimashita', en: 'Played / Hung out', emoji: '🎈', topic: 'verbs', pos: 'Past Verb' },
+      { id: 'g3_dw_tabemashita', jp: 'たべました', hira: 'たべました', romaji: 'tabemashita', en: 'Ate (e.g. ___ を たべました)', emoji: '🍽️', topic: 'verbs', pos: 'Past Verb' },
+      { id: 'g3_dw_mimashita', jp: 'みました', hira: 'みました', romaji: 'mimashita', en: 'Watched / Saw', emoji: '👀', topic: 'verbs', pos: 'Past Verb' },
+      { id: 'g3_dw_tsukurimashita', jp: 'つくりました', hira: 'つくりました', romaji: 'tsukurimashita', en: 'Made (e.g. snowman / food)', emoji: '🎨', topic: 'verbs', pos: 'Past Verb' },
+      { id: 'g3_dw_tanoshikatta', jp: 'たのしかったです', hira: 'たのしかったです', romaji: 'tanoshikatta desu', en: 'It was fun!', emoji: '🌟', topic: 'verbs', pos: 'Feeling' }
+    ];
+
+    const HW14_LESSONS = [
+      {
+        num: 1,
+        title: 'Lesson 1: Animal & 「ワ」 Word Discovery',
+        subtitle: 'Vocabulary Check • Picture Animals, 「ワ」 Words & Zodiac!',
+        icon: '🐴',
+        color: 'from-emerald-400 to-teal-500',
+        border: 'border-teal-700',
+        mode: 'vocab_discovery'
+      },
+      {
+        num: 2,
+        title: 'Lesson 2: Katakana Detective (サ〜ト & ワ)',
+        subtitle: '30% New/Review + 70% Familiar • Read サ〜ト & spot シ vs ツ!',
+        icon: '🔍',
+        color: 'from-sky-400 to-indigo-500',
+        border: 'border-indigo-700',
+        mode: 'katakana_reading'
+      },
+      {
+        num: 3,
+        title: 'Lesson 3: Katakana Writing Lab (Teach & Test!)',
+        subtitle: 'Draw サ〜ト & ワ! Test from memory or learn stroke-by-stroke!',
+        icon: '✍️',
+        color: 'from-amber-400 to-orange-500',
+        border: 'border-orange-700',
+        mode: 'katakana_writing'
+      },
+      {
+        num: 4,
+        title: 'Lesson 4: Animal Speller & Zodiac Sentences',
+        subtitle: '30% New/Review + 70% Familiar • Spell ウマ〜カンガルー & Q#3 Sentences!',
+        icon: '🐑',
+        color: 'from-purple-400 to-fuchsia-500',
+        border: 'border-fuchsia-700',
+        mode: 'speller_and_sentences'
+      },
+      {
+        num: 5,
+        title: 'Lesson 5: HW #14 Master Mix',
+        subtitle: '30% New/Review + 70% Familiar • Words, Writing, Spelling & Zodiac!',
+        icon: '🏆',
+        color: 'from-rose-400 to-pink-500',
+        border: 'border-pink-700',
+        mode: 'master_mix'
+      }
+    ];
+
+    const SECTIONS = [
+      {
+        id: 'jan_04_2027_hw14',
+        dateLabel: 'Jan 4 (HW #14)',
+        title: 'HW #14 • Katakana, Animals & Zodiac',
+        subtitle: '3rd Grade • ワ Words, Animals, サ〜ト Writing & Winter Diary',
+        vocab: HW14_VOCAB,
+        katakana: KATAKANA_CHARS,
+        spellings: ANIMAL_SPELLING_ITEMS,
+        sentences: HW14_SENTENCES,
+        writingVocab: HW14_DIARY_VOCAB,
+        lessons: HW14_LESSONS
+      }
+    ];
+
+    /* =========================================================================
+       2. SOUND EFFECTS (TONE.JS) & JAPANESE SPEECH SYNTHESIS
+       ========================================================================= */
+
+    const SoundFX = {
+      enabled: true,
+      synth: null,
+
+      ensureReady() {
+        if (!this.enabled || typeof Tone === 'undefined') return false;
+        try {
+          if (Tone.context.state !== 'running') {
+            Tone.start();
+          }
+          if (!this.synth) {
+            this.synth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.3 }
+            }).toDestination();
+            this.synth.volume.value = -8;
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      },
+
+      playClick() {
+        if (!this.ensureReady()) return;
+        this.synth.triggerAttackRelease('C5', '32n');
+      },
+
+      playStrokePop(strokeIndex = 0) {
+        if (!this.ensureReady()) return;
+        const scale = ['C5', 'D5', 'E5', 'G5'];
+        this.synth.triggerAttackRelease(scale[strokeIndex % scale.length], '16n');
+      },
+
+      playCorrect() {
+        if (!this.ensureReady()) return;
+        const now = Tone.now();
+        this.synth.triggerAttackRelease('C5', '16n', now);
+        this.synth.triggerAttackRelease('E5', '16n', now + 0.08);
+        this.synth.triggerAttackRelease('G5', '8n', now + 0.16);
+      },
+
+      playWrong() {
+        if (!this.ensureReady()) return;
+        const now = Tone.now();
+        this.synth.triggerAttackRelease('E3', '16n', now);
+        this.synth.triggerAttackRelease('C3', '8n', now + 0.12);
+      },
+
+      playStreak() {
+        if (!this.ensureReady()) return;
+        const now = Tone.now();
+        ['C5', 'E5', 'G5', 'C6'].forEach((note, i) => {
+          this.synth.triggerAttackRelease(note, '16n', now + i * 0.07);
+        });
+      },
+
+      playLessonComplete() {
+        if (!this.ensureReady()) return;
+        const now = Tone.now();
+        const notes = ['C5', 'E5', 'G5', 'C6', 'G5', 'C6'];
+        const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+        notes.forEach((n, i) => {
+          this.synth.triggerAttackRelease(n, i === 5 ? '4n' : '16n', now + times[i]);
+        });
+      },
+
+      speakJapanese(text) {
+        if (!this.enabled || !text) return;
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'ja-JP';
+            utter.rate = 0.85;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {
+          console.warn('Speech synthesis unavailable:', e);
+        }
+      }
+    };
+
+    /* =========================================================================
+       3. CONFETTI CELEBRATION ENGINE
+       ========================================================================= */
+
+    const Confetti = {
+      canvas: null,
+      ctx: null,
+      particles: [],
+      running: false,
+
+      init() {
+        this.canvas = document.getElementById('confetti-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      },
+
+      resize() {
+        if (!this.canvas) return;
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+
+      burst(count = 60) {
+        const colors = ['#10b981', '#f59e0b', '#3b82f6', '#f43f5e', '#8b5cf6', '#ec4899'];
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: this.canvas.width * (0.2 + Math.random() * 0.6),
+            y: this.canvas.height * 0.35,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 14 - 4,
+            size: Math.random() * 8 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            life: 1
+          });
+        }
+        if (!this.running) {
+          this.running = true;
+          requestAnimationFrame(() => this.loop());
+        }
+      },
+
+      loop() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.36;
+          p.rot += p.vRot;
+          p.life -= 0.014;
+          this.ctx.save();
+          this.ctx.globalAlpha = Math.max(0, p.life);
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate(p.rot);
+          this.ctx.fillStyle = p.color;
+          this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          this.ctx.restore();
+        });
+        this.particles = this.particles.filter(p => p.life > 0 && p.y < this.canvas.height + 40);
+        if (this.particles.length > 0) {
+          requestAnimationFrame(() => this.loop());
+        } else {
+          this.running = false;
+        }
+      }
+    };
+
+    /* =========================================================================
+       4. INTERACTIVE KATAKANA WRITING PAD (TEACH & TEST STROKE ENGINE)
+          - Supports Touch, Stylus & Mouse via Pointer Events
+          - "Memory Test" (no ghost outline) tests if student already knows it!
+          - "Guided Trace" teaches stroke order & auto-activates after 2 slips!
+       ========================================================================= */
+
+    const WritingPad = {
+      canvas: null,
+      ctx: null,
+      size: 276,
+      dpr: 1,
+      boundEvents: false,
+
+      // Active question state
+      charObj: null,
+      strokeIndex: 0,
+      completedStrokes: [], // Array of user drawn strokes (in 0..100 coords)
+      currentPoints: [],    // Active pointer drag points (in 0..100 coords)
+      isDrawing: false,
+      activePointerId: null,
+      showGuide: false,
+      usedGuide: false,     // Tracks if guide/animation was revealed during a Memory Test
+      wrongTriesOnStroke: 0,
+      totalWrongStrokes: 0,
+      finished: false,
+      animating: false,
+      animFrameId: null,
+      onCompleteCallback: null,
+
+      init() {
+        this.canvas = document.getElementById('writing-canvas');
+        if (!this.canvas) return;
+        this.ctx = this.canvas.getContext('2d');
+        this.setupResolution();
+
+        if (!this.boundEvents) {
+          this.boundEvents = true;
+          this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
+          this.canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
+          window.addEventListener('pointerup', (e) => this.onPointerUp(e));
+          window.addEventListener('pointercancel', (e) => this.onPointerUp(e));
+        }
+      },
+
+      setupResolution() {
+        if (!this.canvas) return;
+        this.dpr = window.devicePixelRatio || 1;
+        this.canvas.width = this.size * this.dpr;
+        this.canvas.height = this.size * this.dpr;
+        this.canvas.style.width = `${this.size}px`;
+        this.canvas.style.height = `${this.size}px`;
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      },
+
+      loadCharacter(charObj, startGuided, onComplete) {
+        this.init();
+        this.stopAnimation();
+        this.charObj = charObj;
+        this.strokeIndex = 0;
+        this.completedStrokes = [];
+        this.currentPoints = [];
+        this.isDrawing = false;
+        this.activePointerId = null;
+        this.showGuide = !!startGuided;
+        this.usedGuide = !!startGuided;
+        this.wrongTriesOnStroke = 0;
+        this.totalWrongStrokes = 0;
+        this.finished = false;
+        this.onCompleteCallback = onComplete;
+
+        this.updateUI();
+        this.setCoachMessage(
+          this.showGuide
+            ? `Start at the pulsing green dot (1) and follow the arrow!`
+            : `Can you write 「${charObj.char}」 (${charObj.romaji}) from memory? (${charObj.strokes.length} strokes)`,
+          'neutral'
+        );
+        this.redraw();
+      },
+
+      stopAnimation() {
+        if (this.animFrameId) {
+          cancelAnimationFrame(this.animFrameId);
+          this.animFrameId = null;
+        }
+        this.animating = false;
+      },
+
+      getNormCoords(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        return [Math.max(0, Math.min(100, x)), Math.max(0, Math.min(100, y))];
+      },
+
+      onPointerDown(e) {
+        if (this.isDrawing || this.finished || this.animating || !this.charObj) return;
+        e.preventDefault();
+        this.activePointerId = e.pointerId;
+        try {
+          this.canvas.setPointerCapture(e.pointerId);
+        } catch (_) {}
+        this.isDrawing = true;
+        this.currentPoints = [this.getNormCoords(e)];
+        this.redraw();
+      },
+
+      onPointerMove(e) {
+        if (!this.isDrawing || e.pointerId !== this.activePointerId || this.finished || this.animating) return;
+        e.preventDefault();
+        const pt = this.getNormCoords(e);
+        const last = this.currentPoints[this.currentPoints.length - 1];
+        const dx = pt[0] - last[0];
+        const dy = pt[1] - last[1];
+        if (dx * dx + dy * dy >= 1.2) {
+          this.currentPoints.push(pt);
+          this.redraw();
+        }
+      },
+
+      onPointerUp(e) {
+        if (!this.isDrawing || (this.activePointerId !== null && e.pointerId !== this.activePointerId)) return;
+        this.isDrawing = false;
+        this.activePointerId = null;
+        if (this.finished || this.animating || !this.charObj) return;
+
+        const pts = this.currentPoints;
+        this.currentPoints = [];
+
+        const userLen = this.polylineLength(pts);
+        if (pts.length < 2 || userLen < 7) {
+          // Ignore tiny accidental tap without penalty
+          this.redraw();
+          return;
+        }
+
+        const expectedStroke = this.charObj.strokes[this.strokeIndex];
+        const result = this.evaluateStroke(pts, expectedStroke);
+
+        if (result.ok) {
+          SoundFX.playStrokePop(this.strokeIndex);
+          this.completedStrokes.push(pts);
+          this.strokeIndex += 1;
+          this.wrongTriesOnStroke = 0;
+          this.updateUI();
+          this.redraw();
+
+          if (this.strokeIndex >= this.charObj.strokes.length) {
+            this.finished = true;
+            const passedMemoryFirstTry = !this.usedGuide && this.totalWrongStrokes <= 1;
+            this.setCoachMessage(
+              passedMemoryFirstTry
+                ? `🌟 Amazing memory! You wrote ${this.charObj.char} all by yourself!`
+                : `✨ Great job tracing ${this.charObj.char}! Next we'll test it from memory!`,
+              'success'
+            );
+            if (this.onCompleteCallback) {
+              this.onCompleteCallback(passedMemoryFirstTry, this.usedGuide);
+            }
+          } else {
+            this.setCoachMessage(
+              `Nice! Now draw Stroke ${this.strokeIndex + 1} of ${this.charObj.strokes.length}.`,
+              'success'
+            );
+          }
+        } else {
+          SoundFX.playWrong();
+          this.wrongTriesOnStroke += 1;
+          this.totalWrongStrokes += 1;
+
+          // Shake canvas gently
+          const wrap = document.getElementById('writing-canvas-wrap');
+          wrap.classList.remove('animate-shake');
+          void wrap.offsetWidth;
+          wrap.classList.add('animate-shake');
+
+          // Auto-turn on Guided Trace if student misses twice on a stroke so they aren't stuck!
+          if (!this.showGuide && this.wrongTriesOnStroke >= 2) {
+            this.showGuide = true;
+            this.usedGuide = true;
+            this.updateUI();
+            this.setCoachMessage(
+              `Let's learn it together! Trace from the green dot (${this.strokeIndex + 1}) along the guide.`,
+              'hint'
+            );
+          } else {
+            this.setCoachMessage(result.hint, 'error');
+          }
+          this.redraw();
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         STROKE GEOMETRY EVALUATOR (KID-FRIENDLY & DIRECTION-AWARE)
+         ----------------------------------------------------------------------- */
+      polylineLength(pts) {
+        let len = 0;
+        for (let i = 1; i < pts.length; i++) {
+          len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        }
+        return len;
+      },
+
+      resample(pts, n = 24) {
+        if (pts.length === 0) return [];
+        if (pts.length === 1) return Array(n).fill(pts[0]);
+        const total = this.polylineLength(pts);
+        if (total < 1e-5) return Array(n).fill(pts[0]);
+
+        const step = total / (n - 1);
+        const out = [pts[0]];
+        let distAcc = 0;
+        let curr = pts[0];
+        let idx = 1;
+
+        while (out.length < n && idx < pts.length) {
+          const next = pts[idx];
+          const seg = Math.hypot(next[0] - curr[0], next[1] - curr[1]);
+          if (distAcc + seg >= step) {
+            const t = (step - distAcc) / seg;
+            curr = [curr[0] + t * (next[0] - curr[0]), curr[1] + t * (next[1] - curr[1])];
+            out.push(curr);
+            distAcc = 0;
+          } else {
+            distAcc += seg;
+            curr = next;
+            idx++;
+          }
+        }
+        while (out.length < n) out.push(pts[pts.length - 1]);
+        return out;
+      },
+
+      centroid(pts) {
+        let sx = 0, sy = 0;
+        pts.forEach(p => { sx += p[0]; sy += p[1]; });
+        return [sx / pts.length, sy / pts.length];
+      },
+
+      evaluateStroke(userRaw, refRaw) {
+        const N = 24;
+        const u = this.resample(userRaw, N);
+        const r = this.resample(refRaw, N);
+
+        const uLen = this.polylineLength(userRaw);
+        const rLen = this.polylineLength(refRaw);
+
+        // 1. Check overall start->end direction vector
+        const uVec = [u[N - 1][0] - u[0][0], u[N - 1][1] - u[0][1]];
+        const rVec = [r[N - 1][0] - r[0][0], r[N - 1][1] - r[0][1]];
+        const uMag = Math.hypot(uVec[0], uVec[1]) || 1;
+        const rMag = Math.hypot(rVec[0], rVec[1]) || 1;
+        const cosSim = (uVec[0] * rVec[0] + uVec[1] * rVec[1]) / (uMag * rMag);
+
+        // Check if drawn in exact reverse direction
+        const rRev = [...r].reverse();
+        let revDist = 0;
+        for (let i = 0; i < N; i++) {
+          revDist += Math.hypot(u[i][0] - rRev[i][0], u[i][1] - rRev[i][1]);
+        }
+        revDist /= N;
+
+        let rawDist = 0;
+        for (let i = 0; i < N; i++) {
+          rawDist += Math.hypot(u[i][0] - r[i][0], u[i][1] - r[i][1]);
+        }
+        rawDist /= N;
+
+        if (cosSim < -0.25 && revDist < rawDist * 0.85) {
+          if (this.charObj.char === 'シ' && this.strokeIndex === 2) {
+            return { ok: false, hint: 'Watch out! Stroke 3 of シ sweeps UP from the bottom-left!' };
+          }
+          if (this.charObj.char === 'ツ' && this.strokeIndex === 2) {
+            return { ok: false, hint: 'Watch out! Stroke 3 of ツ sweeps DOWN from the top-right!' };
+          }
+          if (this.charObj.char === 'ソ' && this.strokeIndex === 1) {
+            return { ok: false, hint: 'Watch out! Stroke 2 of ソ sweeps DOWN from the top-right!' };
+          }
+          if (this.charObj.char === 'チ' && this.strokeIndex === 0) {
+            return { ok: false, hint: 'Pro tip! Top Stroke 1 of チ sweeps from RIGHT to LEFT!' };
+          }
+          return {
+            ok: false,
+            hint: `Wrong direction! Draw Stroke ${this.strokeIndex + 1} the other way around.`
+          };
+        }
+
+        // 2. Check stroke length ratio (forgiving for kids, catches partial strokes on bent paths)
+        const minRatio = rLen < 32 ? 0.42 : 0.55;
+        const maxRatio = rLen < 32 ? 2.25 : 1.85;
+        if (uLen < rLen * minRatio) {
+          return {
+            ok: false,
+            hint: refRaw.length > 2
+              ? `Keep going! Draw all of Stroke ${this.strokeIndex + 1} in one smooth motion.`
+              : `Make Stroke ${this.strokeIndex + 1} a little longer!`
+          };
+        }
+        if (uLen > rLen * maxRatio) {
+          return {
+            ok: false,
+            hint: `That stroke was too long for Stroke ${this.strokeIndex + 1}. Try a shorter stroke!`
+          };
+        }
+
+        // 3. Translation-clamped shape distance (gives natural centering leeway in Memory Mode)
+        const uCent = this.centroid(u);
+        const rCent = this.centroid(r);
+        const maxShift = this.showGuide ? 10 : 17;
+        const shiftX = Math.max(-maxShift, Math.min(maxShift, rCent[0] - uCent[0]));
+        const shiftY = Math.max(-maxShift, Math.min(maxShift, rCent[1] - uCent[1]));
+
+        let shiftedDist = 0;
+        let maxPtDist = 0;
+        for (let i = 0; i < N; i++) {
+          const d = Math.hypot((u[i][0] + shiftX) - r[i][0], (u[i][1] + shiftY) - r[i][1]);
+          shiftedDist += d;
+          if (d > maxPtDist) maxPtDist = d;
+        }
+        shiftedDist /= N;
+
+        const startDist = Math.hypot((u[0][0] + shiftX) - r[0][0], (u[0][1] + shiftY) - r[0][1]);
+        const endDist = Math.hypot((u[N - 1][0] + shiftX) - r[N - 1][0], (u[N - 1][1] + shiftY) - r[N - 1][1]);
+
+        const avgLimit = this.showGuide ? 18 : 21;
+        const endLimit = this.showGuide ? 25 : 29;
+
+        if (cosSim >= 0.38 && shiftedDist <= avgLimit && startDist <= endLimit && endDist <= endLimit && maxPtDist <= 34) {
+          return { ok: true };
+        }
+
+        return {
+          ok: false,
+          hint: this.showGuide
+            ? `Start on the green dot (${this.strokeIndex + 1}) and follow the dashed line!`
+            : `Not quite Stroke ${this.strokeIndex + 1} — try again or tap "👀 Show Guide"!`
+        };
+      },
+
+      /* -----------------------------------------------------------------------
+         CONTROLS & CANVAS RENDERING
+         ----------------------------------------------------------------------- */
+      toggleGuide() {
+        if (this.finished || !this.charObj) return;
+        SoundFX.playClick();
+        this.showGuide = !this.showGuide;
+        if (this.showGuide) {
+          this.usedGuide = true;
+          this.setCoachMessage(`Follow the green dot (${this.strokeIndex + 1})! ${this.charObj.tip}`, 'hint');
+        } else {
+          this.setCoachMessage(`Guide hidden — draw Stroke ${this.strokeIndex + 1}!`, 'neutral');
+        }
+        this.updateUI();
+        this.redraw();
+      },
+
+      resetCurrentAttempt() {
+        if (this.finished || !this.charObj) return;
+        SoundFX.playClick();
+        this.stopAnimation();
+        this.strokeIndex = 0;
+        this.completedStrokes = [];
+        this.currentPoints = [];
+        this.wrongTriesOnStroke = 0;
+        this.updateUI();
+        this.setCoachMessage(`Canvas cleared! Start with Stroke 1.`, 'neutral');
+        this.redraw();
+      },
+
+      playDemoAnimation() {
+        if (this.finished || !this.charObj) return;
+        SoundFX.playClick();
+        this.stopAnimation();
+        // Watching the stroke demo counts as using the teaching guide
+        this.usedGuide = true;
+        this.showGuide = true;
+        this.updateUI();
+        SoundFX.speakJapanese(this.charObj.hira);
+
+        const strokes = this.charObj.strokes.map(s => this.resample(s, 30));
+        let sIdx = 0;
+        let ptIdx = 1;
+        this.animating = true;
+        this.setCoachMessage(`Watching stroke order for 「${this.charObj.char}」...`, 'hint');
+
+        const step = () => {
+          if (!this.animating) return;
+          this.redraw();
+
+          const ctx = this.ctx;
+          const scale = this.size / 100;
+
+          // Draw previous demo strokes
+          for (let i = 0; i < sIdx; i++) {
+            this.drawSmoothPath(ctx, strokes[i], scale, '#0ea5e9', 11);
+          }
+          // Draw active animated stroke
+          const partial = strokes[sIdx].slice(0, ptIdx + 1);
+          this.drawSmoothPath(ctx, partial, scale, '#f59e0b', 12);
+
+          // Brush tip circle
+          const tip = partial[partial.length - 1];
+          ctx.beginPath();
+          ctx.arc(tip[0] * scale, tip[1] * scale, 7, 0, Math.PI * 2);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fill();
+
+          ptIdx += 1;
+          if (ptIdx >= strokes[sIdx].length) {
+            sIdx += 1;
+            ptIdx = 1;
+          }
+
+          if (sIdx < strokes.length) {
+            this.animFrameId = requestAnimationFrame(step);
+          } else {
+            setTimeout(() => {
+              this.animating = false;
+              this.setCoachMessage(`Your turn! Trace Stroke ${this.strokeIndex + 1} starting at the green dot.`, 'hint');
+              this.redraw();
+            }, 420);
+          }
+        };
+
+        this.animFrameId = requestAnimationFrame(step);
+      },
+
+      updateUI() {
+        if (!this.charObj) return;
+        const modePill = document.getElementById('writing-mode-pill');
+        const guideBtn = document.getElementById('btn-writing-guide');
+        const dotsEl = document.getElementById('writing-stroke-dots');
+
+        if (!this.usedGuide) {
+          modePill.textContent = '🧠 Memory Test';
+          modePill.className = 'text-xs font-display font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700';
+        } else {
+          modePill.textContent = '👀 Guided Trace';
+          modePill.className = 'text-xs font-display font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        }
+
+        guideBtn.textContent = this.showGuide ? '🙈 Hide Guide' : '👀 Show Guide';
+
+        const total = this.charObj.strokes.length;
+        dotsEl.innerHTML = Array.from({ length: total }, (_, i) => {
+          if (i < this.strokeIndex) {
+            return `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white font-display font-bold text-xs flex items-center justify-center shadow-sm">✓</span>`;
+          }
+          if (i === this.strokeIndex) {
+            return `<span class="w-6 h-6 rounded-full bg-emerald-100 border-2 border-emerald-500 text-emerald-800 font-display font-bold text-xs flex items-center justify-center">${i + 1}</span>`;
+          }
+          return `<span class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 font-display font-bold text-xs flex items-center justify-center">${i + 1}</span>`;
+        }).join('');
+      },
+
+      setCoachMessage(msg, tone = 'neutral') {
+        const el = document.getElementById('writing-coach-msg');
+        if (!el) return;
+        el.textContent = msg;
+        if (tone === 'success') el.className = 'text-center text-xs sm:text-sm font-bold text-emerald-600 min-h-[20px]';
+        else if (tone === 'error') el.className = 'text-center text-xs sm:text-sm font-bold text-rose-600 min-h-[20px]';
+        else if (tone === 'hint') el.className = 'text-center text-xs sm:text-sm font-bold text-amber-700 min-h-[20px]';
+        else el.className = 'text-center text-xs sm:text-sm font-bold text-slate-600 min-h-[20px]';
+      },
+
+      drawSmoothPath(ctx, pts, scale, color, width, dashed = false) {
+        if (!pts || pts.length < 2) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (dashed) ctx.setLineDash([7, 7]);
+        ctx.moveTo(pts[0][0] * scale, pts[0][1] * scale);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i][0] * scale, pts[i][1] * scale);
+        }
+        ctx.stroke();
+        ctx.restore();
+      },
+
+      redraw() {
+        if (!this.ctx) return;
+        const ctx = this.ctx;
+        const S = this.size;
+        const scale = S / 100;
+
+        ctx.clearRect(0, 0, S, S);
+
+        // 1. Japanese Genkouyoushi 4-quadrant practice box grid
+        ctx.save();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(S / 2, 10);
+        ctx.lineTo(S / 2, S - 10);
+        ctx.moveTo(10, S / 2);
+        ctx.lineTo(S - 10, S / 2);
+        ctx.stroke();
+        ctx.restore();
+
+        if (!this.charObj) return;
+
+        // 2. Guided Ghost Strokes & Current Stroke Directional Guide
+        if (this.showGuide) {
+          this.charObj.strokes.forEach((st, idx) => {
+            if (idx < this.strokeIndex) return;
+            const isCurrent = idx === this.strokeIndex && !this.finished;
+            this.drawSmoothPath(
+              ctx,
+              st,
+              scale,
+              isCurrent ? 'rgba(16, 185, 129, 0.28)' : 'rgba(148, 163, 184, 0.22)',
+              14,
+              false
+            );
+            if (isCurrent) {
+              this.drawSmoothPath(ctx, st, scale, '#10b981', 2.5, true);
+              this.drawDirectionArrow(ctx, st, scale);
+              // Start badge with stroke number
+              const start = st[0];
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(start[0] * scale, start[1] * scale, 11, 0, Math.PI * 2);
+              ctx.fillStyle = '#10b981';
+              ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.font = 'bold 12px Nunito, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(idx + 1), start[0] * scale, start[1] * scale + 0.5);
+              ctx.restore();
+            }
+          });
+        }
+
+        // 3. Completed User Strokes
+        this.completedStrokes.forEach(pts => {
+          this.drawSmoothPath(ctx, pts, scale, '#0f766e', 12, false);
+        });
+
+        // 4. Currently Active Dragging Stroke
+        if (this.currentPoints.length > 1) {
+          this.drawSmoothPath(ctx, this.currentPoints, scale, '#4f46e5', 11, false);
+        }
+      },
+
+      drawDirectionArrow(ctx, st, scale) {
+        if (st.length < 2) return;
+        const p1 = st[st.length - 2];
+        const p2 = st[st.length - 1];
+        const angle = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
+        const ex = p2[0] * scale;
+        const ey = p2[1] * scale;
+        const head = 9;
+
+        ctx.save();
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(ex - head * Math.cos(angle - Math.PI / 5), ey - head * Math.sin(angle - Math.PI / 5));
+        ctx.lineTo(ex - head * Math.cos(angle + Math.PI / 5), ey - head * Math.sin(angle + Math.PI / 5));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    };
+
+    /* =========================================================================
+       5. MAIN APPLICATION CONTROLLER & ADAPTIVE ENGINE
+       ========================================================================= */
+
+    const app = {
+      state: {
+        xp: 0,
+        bestStreak: 0,
+        sectionLessonsCompleted: {},
+        showRomaji: false,
+        soundEnabled: true,
+        // Mastery map: { [itemId]: { seen, correct, wrong, streak, lastResult } }
+        mastery: {}
+      },
+
+      activeSectionId: SECTIONS[SECTIONS.length - 1].id,
+
+      session: {
+        lessonNum: 1,
+        mode: 'vocab_discovery',
+        baseTitle: '',
+        questions: [],
+        originalTotal: 0,
+        currentIndex: 0,
+        attempts: 0,
+        retriesCompleted: 0,
+        missedItemIds: new Set(),
+        streak: 0,
+        correctCount: 0,
+        xpEarned: 0,
+        startTime: 0,
+        timerInterval: null,
+        answered: false,
+        builderSelected: [],
+        newOrReviewCount: 0,
+        familiarCount: 0
+      },
+
+      getSection(id = this.activeSectionId) {
+        return SECTIONS.find(s => s.id === id) || SECTIONS[SECTIONS.length - 1];
+      },
+
+      getLessonsCompleted(sectionId = this.activeSectionId) {
+        return this.state.sectionLessonsCompleted[sectionId] || 0;
+      },
+
+      init() {
+        Confetti.init();
+        WritingPad.init();
+        this.loadState();
+        this.activeSectionId = SECTIONS[SECTIONS.length - 1].id;
+        this.renderSectionSelector();
+        this.updateHeaderUI();
+        this.renderHome();
+      },
+
+      loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            this.state = { ...this.state, ...parsed };
+            if (!this.state.sectionLessonsCompleted) {
+              this.state.sectionLessonsCompleted = {};
+            }
+            SoundFX.enabled = this.state.soundEnabled;
+          }
+        } catch (e) {
+          console.warn('Could not load saved state:', e);
+        }
+      },
+
+      saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+        } catch (e) {
+          console.warn('Could not save state:', e);
+        }
+      },
+
+      renderSectionSelector() {
+        const select = document.getElementById('section-selector');
+        if (!select) return;
+        const latestId = SECTIONS[SECTIONS.length - 1].id;
+        select.innerHTML = [...SECTIONS].reverse().map(sec => {
+          const badge = sec.id === latestId ? ' ★' : '';
+          return `<option value="${sec.id}">📅 ${sec.dateLabel}${badge}</option>`;
+        }).join('');
+        select.value = this.activeSectionId;
+      },
+
+      switchSection(sectionId) {
+        SoundFX.playClick();
+        if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+        WritingPad.stopAnimation();
+        this.activeSectionId = sectionId;
+        this.showView('view-home');
+        this.renderHome();
+      },
+
+      updateHeaderUI() {
+        document.getElementById('header-xp').textContent = this.state.xp;
+        document.getElementById('btn-romaji').textContent = this.state.showRomaji ? 'ABC: ON' : 'ABC: OFF';
+        document.getElementById('btn-sound').textContent = this.state.soundEnabled ? '🔊' : '🔇';
+      },
+
+      toggleRomaji() {
+        SoundFX.playClick();
+        this.state.showRomaji = !this.state.showRomaji;
+        this.saveState();
+        this.updateHeaderUI();
+        if (!document.getElementById('view-lesson').classList.contains('hidden') && !this.session.answered) {
+          const q = this.session.questions[this.session.currentIndex];
+          if (q && q.mode === 'writing') {
+            const subEl = document.getElementById('q-prompt-sub');
+            const subText = this.state.showRomaji
+              ? q.promptSub
+              : (q.promptSubNoRomaji !== undefined ? q.promptSubNoRomaji : q.promptSub);
+            subEl.textContent = subText || '';
+            subEl.classList.toggle('hidden', !subText);
+          } else if (q) {
+            this.renderCurrentQuestion();
+          }
+        }
+      },
+
+      toggleSound() {
+        this.state.soundEnabled = !this.state.soundEnabled;
+        SoundFX.enabled = this.state.soundEnabled;
+        if (this.state.soundEnabled) SoundFX.playClick();
+        this.saveState();
+        this.updateHeaderUI();
+      },
+
+      showView(viewId) {
+        ['view-home', 'view-lesson', 'view-summary'].forEach(id => {
+          document.getElementById(id).classList.toggle('hidden', id !== viewId);
+        });
+      },
+
+      goHome() {
+        SoundFX.playClick();
+        if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+        WritingPad.stopAnimation();
+        this.showView('view-home');
+        this.renderHome();
+      },
+
+      confirmQuitLesson() {
+        this.goHome();
+      },
+
+      /* -----------------------------------------------------------------------
+         MASTERY TRACKING (STRICT FIRST-TRY MASTERY)
+         ----------------------------------------------------------------------- */
+      classifyItem(id) {
+        const rec = this.state.mastery[id];
+        if (!rec || rec.seen === 0) return 'new';
+        if (rec.lastResult === 'wrong') return 'review';
+        return 'familiar';
+      },
+
+      recordMastery(id, isCorrect) {
+        if (!this.state.mastery[id]) {
+          this.state.mastery[id] = { seen: 0, correct: 0, wrong: 0, streak: 0, lastResult: null };
+        }
+        const rec = this.state.mastery[id];
+        rec.seen += 1;
+        if (isCorrect) {
+          rec.correct += 1;
+          rec.streak += 1;
+          rec.lastResult = 'correct';
+        } else {
+          rec.wrong += 1;
+          rec.streak = 0;
+          rec.lastResult = 'wrong';
+        }
+        this.saveState();
+      },
+
+      shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      },
+
+      /* -----------------------------------------------------------------------
+         HOME SCREEN RENDERER
+         ----------------------------------------------------------------------- */
+      renderHome() {
+        const sec = this.getSection();
+        const completedCount = this.getLessonsCompleted(sec.id);
+
+        const allIds = [
+          ...sec.vocab.map(v => v.id),
+          ...sec.katakana.map(k => `${k.id}_read`),
+          ...sec.katakana.map(k => `${k.id}_write`),
+          ...sec.spellings.map(sp => sp.id),
+          ...sec.sentences.map(s => s.id)
+        ];
+
+        let familiar = 0, learning = 0, unseen = 0;
+        allIds.forEach(id => {
+          const status = this.classifyItem(id);
+          if (status === 'familiar') familiar++;
+          else if (status === 'review') learning++;
+          else unseen++;
+        });
+
+        document.getElementById('stat-familiar').textContent = familiar;
+        document.getElementById('stat-learning').textContent = learning;
+        document.getElementById('stat-new').textContent = unseen;
+
+        const greeting = document.getElementById('home-greeting');
+        const subtitle = document.getElementById('home-subtitle');
+        if (completedCount === 0) {
+          greeting.textContent = sec.title;
+          subtitle.textContent = 'Start Lesson 1 to discover your Katakana animals & 「ワ」 words — then practice reading, drawing strokes, and building Zodiac sentences!';
+        } else {
+          greeting.textContent = `${sec.title} (${completedCount} Done!)`;
+          subtitle.textContent = 'Each lesson adapts to you — mixing ~30% new or tricky items with ~70% familiar review!';
+        }
+
+        const container = document.getElementById('lesson-path-container');
+        container.innerHTML = '';
+
+        const nextLessonNum = completedCount + 1;
+        const nodesToShow = [...sec.lessons];
+        if (nextLessonNum > sec.lessons.length) {
+          nodesToShow.push({
+            num: nextLessonNum,
+            title: `Lesson ${nextLessonNum}: Endless Katakana & Zodiac Quest`,
+            subtitle: '30% New/Review + 70% Familiar • Keep leveling up!',
+            icon: '🚀',
+            color: 'from-emerald-500 to-teal-600',
+            border: 'border-teal-800',
+            mode: 'master_mix'
+          });
+        }
+
+        nodesToShow.forEach((node) => {
+          const isCurrent = node.num === nextLessonNum;
+          const isLocked = node.num > nextLessonNum;
+
+          const card = document.createElement('button');
+          card.disabled = isLocked;
+          card.onclick = () => this.startLesson(node.num, node.mode);
+
+          if (isLocked) {
+            card.className = 'w-full text-left rounded-2xl p-4 bg-slate-100 border-2 border-slate-200 opacity-70 cursor-not-allowed flex items-center justify-between gap-3';
+          } else if (isCurrent) {
+            card.className = `btn-3d w-full text-left rounded-2xl p-4 bg-gradient-to-r ${node.color} text-white border-2 ${node.border} border-b-4 shadow-md flex items-center justify-between gap-3`;
+          } else {
+            card.className = 'btn-3d w-full text-left rounded-2xl p-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-2 border-emerald-300 border-b-4 flex items-center justify-between gap-3';
+          }
+
+          const statusPill = isLocked
+            ? '<span class="text-xs font-bold bg-slate-200 text-slate-500 px-2.5 py-1 rounded-full shrink-0">🔒 Locked</span>'
+            : isCurrent
+              ? '<span class="text-xs font-bold bg-white/25 text-white px-3 py-1 rounded-full shrink-0">▶ PLAY</span>'
+              : '<span class="text-xs font-bold bg-emerald-200 text-emerald-800 px-2.5 py-1 rounded-full shrink-0">✓ Replay</span>';
+
+          card.innerHTML = `
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl ${isCurrent ? 'bg-white/20' : 'bg-white'} flex items-center justify-center text-2xl shadow-sm shrink-0">
+                ${node.icon}
+              </div>
+              <div>
+                <div class="font-display font-bold text-base sm:text-lg">${node.title}</div>
+                <div class="text-xs sm:text-sm ${isCurrent ? 'text-white/90' : 'text-slate-600'} font-semibold">${node.subtitle}</div>
+              </div>
+            </div>
+            ${statusPill}
+          `;
+          container.appendChild(card);
+        });
+
+        // Quick Katakana Writing Dojo + Winter Break Diary Bonus Cards
+        const bonusBox = document.createElement('div');
+        bonusBox.className = 'mt-3 pt-4 border-t-2 border-dashed border-emerald-200 space-y-3';
+        bonusBox.innerHTML = `
+          <!-- Interactive Writing Quick-Launch -->
+          <div class="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-white border-2 border-emerald-200 flex items-center justify-center text-2xl shrink-0">✍️</div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-display font-bold text-base sm:text-lg text-emerald-900">Katakana Writing Practice (サ〜ト &amp; ワ)</span>
+                  <span class="text-[11px] font-bold uppercase bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full">Draw</span>
+                </div>
+                <p class="text-xs sm:text-sm text-emerald-800 font-medium mt-0.5">
+                  Learn how to draw all 11 Katakana characters stroke-by-stroke, or test which ones you can already write from memory!
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button onclick="app.startCustomWritingSession(true)" class="btn-3d flex-1 bg-white hover:bg-emerald-100 text-emerald-800 font-display font-bold py-2.5 px-4 rounded-xl border-2 border-emerald-300 border-b-4 text-sm">
+                👀 Teach Me Strokes (Guided)
+              </button>
+              <button onclick="app.startCustomWritingSession(false)" class="btn-3d flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-105 text-white font-display font-bold py-2.5 px-4 rounded-xl border-2 border-teal-800 border-b-4 text-sm">
+                🧠 Test My Memory (No Guide)
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional HW #14.2 Winter Break Diary Word Bank -->
+          <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-white border-2 border-amber-200 flex items-center justify-center text-2xl shrink-0">❄️</div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-display font-bold text-base sm:text-lg text-amber-900">HW #14.2: Winter Break Diary Word Bank</span>
+                  <span class="text-[11px] font-bold uppercase bg-amber-200 text-amber-800 px-2 py-0.5 rounded-full">Bonus</span>
+                </div>
+                <p class="text-xs sm:text-sm text-amber-800 font-medium mt-0.5">
+                  Fun winter words &amp; past-tense verbs (〜ました) to help you write what you did over winter break!
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button onclick="app.startBonusDiaryLesson()" class="btn-3d flex-1 bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-105 text-white font-display font-bold py-2.5 px-4 rounded-xl border-2 border-orange-700 border-b-4 text-sm">
+                🎮 Practice Winter Words
+              </button>
+              <button onclick="app.openStudyModal('writing')" class="btn-3d flex-1 bg-white hover:bg-amber-100 text-amber-800 font-display font-bold py-2.5 px-4 rounded-xl border-2 border-amber-300 border-b-4 text-sm">
+                📖 Open Diary Word Bank
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(bonusBox);
+      },
+
+      /* -----------------------------------------------------------------------
+         LESSON & SESSION GENERATORS
+         ----------------------------------------------------------------------- */
+      startNextLesson() {
+        const sec = this.getSection();
+        const nextNum = this.getLessonsCompleted(sec.id) + 1;
+        const match = sec.lessons.find(l => l.num === nextNum);
+        this.startLesson(nextNum, match ? match.mode : 'master_mix');
+      },
+
+      // Launch focused Guided Teaching or Memory Testing session for Katakana Writing
+      startCustomWritingSession(guided, singleCharId = null) {
+        SoundFX.playClick();
+        this.closeStudyModal();
+        const sec = this.getSection();
+
+        let targetChars;
+        if (singleCharId) {
+          targetChars = sec.katakana.filter(k => k.id === singleCharId);
+        } else {
+          const needPractice = this.shuffle(sec.katakana.filter(k => this.classifyItem(`${k.id}_write`) !== 'familiar'));
+          const alreadyFamiliar = this.shuffle(sec.katakana.filter(k => this.classifyItem(`${k.id}_write`) === 'familiar'));
+          targetChars = [...needPractice, ...alreadyFamiliar].slice(0, 6);
+        }
+
+        const questions = targetChars.map(k =>
+          this.buildWritingQuestion(k, this.classifyItem(`${k.id}_write`), guided)
+        );
+
+        this.launchSession({
+          lessonNum: 0,
+          mode: guided ? 'writing_guided' : 'writing_memory',
+          baseTitle: guided ? '👀 Katakana Stroke Lesson' : '🧠 Katakana Memory Test',
+          questions,
+          newOrReviewCount: targetChars.filter(k => this.classifyItem(`${k.id}_write`) !== 'familiar').length,
+          familiarCount: targetChars.filter(k => this.classifyItem(`${k.id}_write`) === 'familiar').length
+        });
+      },
+
+      startBonusDiaryLesson() {
+        SoundFX.playClick();
+        const sec = this.getSection();
+        const TOTAL = Math.min(10, sec.writingVocab.length);
+        const unseenOrReview = this.shuffle(sec.writingVocab.filter(v => this.classifyItem(v.id) !== 'familiar'));
+        const familiar = this.shuffle(sec.writingVocab.filter(v => this.classifyItem(v.id) === 'familiar'));
+        const selected = [...unseenOrReview, ...familiar].slice(0, TOTAL);
+
+        const questions = selected.map((v, idx) => {
+          const fmt = idx % 2 === 0 ? 'jp_to_en' : 'en_to_jp';
+          const q = this.buildVocabQuestion(v, fmt, this.classifyItem(v.id), sec.writingVocab);
+          q.category = 'Winter Diary (#14.2)';
+          return q;
+        });
+
+        this.launchSession({
+          lessonNum: 0,
+          mode: 'bonus_writing',
+          baseTitle: '❄️ Winter Diary Words',
+          questions,
+          newOrReviewCount: selected.filter(v => this.classifyItem(v.id) !== 'familiar').length,
+          familiarCount: selected.filter(v => this.classifyItem(v.id) === 'familiar').length
+        });
+      },
+
+      startLesson(lessonNum, mode) {
+        SoundFX.playClick();
+        const sec = this.getSection();
+        const TOTAL_QUESTIONS = mode === 'katakana_writing' ? 8 : 11;
+        let questions = [];
+        let newOrReviewCount = 0;
+        let familiarCount = 0;
+
+        if (lessonNum === 1 || mode === 'vocab_discovery') {
+          // LESSON 1: Discover HW #14.1 Animals, 「ワ」 Words, and Zodiac Words
+          const waWords = this.shuffle(sec.vocab.filter(v => v.group === 'wa_words')).slice(0, 4);
+          const animals = this.shuffle(sec.vocab.filter(v => v.group === 'animals'));
+          const zodiac = this.shuffle(sec.vocab.filter(v => v.group === 'zodiac')).slice(0, 2);
+          const selected = this.shuffle([...waWords, ...animals, ...zodiac]).slice(0, TOTAL_QUESTIONS);
+
+          selected.forEach((v, idx) => {
+            const status = this.classifyItem(v.id);
+            if (status === 'familiar') familiarCount++;
+            else newOrReviewCount++;
+
+            let fmt = idx % 2 === 0 ? 'jp_to_en' : 'en_to_jp';
+            if (v.startsWith === 'ワ' && idx % 3 === 0) fmt = 'starts_with_char';
+            questions.push(this.buildVocabQuestion(v, fmt, status, sec.vocab));
+          });
+        } else if (mode === 'katakana_writing') {
+          // LESSON 3: Dedicated Interactive Katakana Writing Lab (Teach & Test!)
+          // Mixes characters to test/learn on the drawing pad + 2 quick reading checks
+          const needWrite = this.shuffle(sec.katakana.filter(k => this.classifyItem(`${k.id}_write`) !== 'familiar'));
+          const famWrite = this.shuffle(sec.katakana.filter(k => this.classifyItem(`${k.id}_write`) === 'familiar'));
+          const chosenKata = [...needWrite, ...famWrite].slice(0, TOTAL_QUESTIONS);
+
+          chosenKata.forEach((k) => {
+            const wId = `${k.id}_write`;
+            const status = this.classifyItem(wId);
+            if (status === 'familiar') familiarCount++;
+            else newOrReviewCount++;
+            // Start in Memory Mode so kids who already know how to write it can prove it right away,
+            // while kids still learning can tap "Show Guide" or auto-enter Guided Trace after 2 tries!
+            questions.push(this.buildWritingQuestion(k, status, false));
+          });
+        } else {
+          // DYNAMIC ~30% NEW/MISSED + ~70% FAMILIAR ADAPTIVE ENGINE
+          const targetNewOrReview = Math.max(3, Math.round(TOTAL_QUESTIONS * 0.35));
+          const targetFamiliar = TOTAL_QUESTIONS - targetNewOrReview;
+
+          let allPool = [];
+          if (mode === 'katakana_reading') {
+            allPool = [
+              ...sec.katakana.map(k => ({ kind: 'kata_read', id: `${k.id}_read`, data: k })),
+              ...sec.vocab.filter(v => v.group === 'wa_words' || v.group === 'kata_words' || v.group === 'animals')
+                .map(v => ({ kind: 'vocab', id: v.id, data: v }))
+            ];
+          } else if (mode === 'speller_and_sentences') {
+            allPool = [
+              ...sec.spellings.map(sp => ({ kind: 'spelling', id: sp.id, data: sp })),
+              ...sec.sentences.map(s => ({ kind: 'sentence', id: s.id, data: s })),
+              ...sec.vocab.filter(v => v.group === 'animals' || v.group === 'zodiac' || v.group === 'wa_words')
+                .map(v => ({ kind: 'vocab', id: v.id, data: v }))
+            ];
+          } else {
+            // master_mix: Everything together (Vocab, Katakana Reading, Katakana Writing, Animal Spelling & Zodiac Sentences)
+            allPool = [
+              ...sec.vocab.map(v => ({ kind: 'vocab', id: v.id, data: v })),
+              ...sec.katakana.map(k => ({ kind: 'kata_read', id: `${k.id}_read`, data: k })),
+              ...sec.katakana.map(k => ({ kind: 'kata_write', id: `${k.id}_write`, data: k })),
+              ...sec.spellings.map(sp => ({ kind: 'spelling', id: sp.id, data: sp })),
+              ...sec.sentences.map(s => ({ kind: 'sentence', id: s.id, data: s }))
+            ];
+          }
+
+          const wrongItems = this.shuffle(allPool.filter(i => this.classifyItem(i.id) === 'review'));
+          const unseenItems = this.shuffle(allPool.filter(i => this.classifyItem(i.id) === 'new'));
+          const familiarItems = this.shuffle(allPool.filter(i => this.classifyItem(i.id) === 'familiar'));
+
+          // Prioritize special homework skills first among unseen items
+          const unseenPrioritized = [
+            ...unseenItems.filter(i => i.kind !== 'vocab'),
+            ...unseenItems.filter(i => i.kind === 'vocab')
+          ];
+
+          const pickedNew = [];
+          const pickedIds = new Set();
+
+          for (const item of [...wrongItems, ...unseenPrioritized]) {
+            if (pickedNew.length >= targetNewOrReview) break;
+            if (pickedIds.has(item.id)) continue;
+            pickedNew.push({ ...item, tag: this.classifyItem(item.id) });
+            pickedIds.add(item.id);
+          }
+
+          const pickedFam = [];
+          for (const item of familiarItems) {
+            if (pickedFam.length >= targetFamiliar) break;
+            if (pickedIds.has(item.id)) continue;
+            pickedFam.push({ ...item, tag: 'familiar' });
+            pickedIds.add(item.id);
+          }
+
+          const remaining = this.shuffle(allPool.filter(i => !pickedIds.has(i.id)));
+          while (pickedNew.length + pickedFam.length < TOTAL_QUESTIONS && remaining.length > 0) {
+            const extra = remaining.pop();
+            pickedNew.push({ ...extra, tag: this.classifyItem(extra.id) });
+          }
+
+          newOrReviewCount = pickedNew.length;
+          familiarCount = pickedFam.length;
+
+          const combined = this.shuffle([...pickedNew, ...pickedFam]);
+          combined.forEach((entry, idx) => {
+            if (entry.kind === 'vocab') {
+              let fmt = idx % 2 === 0 ? 'jp_to_en' : 'en_to_jp';
+              if (entry.data.startsWith && idx % 3 === 0) fmt = 'starts_with_char';
+              questions.push(this.buildVocabQuestion(entry.data, fmt, entry.tag, sec.vocab));
+            } else if (entry.kind === 'kata_read') {
+              const fmt = idx % 2 === 0 ? 'hira_to_kata' : 'kata_to_sound';
+              questions.push(this.buildKatakanaReadQuestion(entry.data, fmt, entry.tag, sec.katakana));
+            } else if (entry.kind === 'kata_write') {
+              questions.push(this.buildWritingQuestion(entry.data, entry.tag, false));
+            } else if (entry.kind === 'spelling') {
+              questions.push(this.buildAnimalSpellingQuestion(entry.data, entry.tag));
+            } else if (entry.kind === 'sentence') {
+              questions.push(this.buildSentenceQuestion(entry.data, entry.tag));
+            }
+          });
+        }
+
+        this.launchSession({
+          lessonNum,
+          mode,
+          baseTitle: `Lesson ${lessonNum}`,
+          questions,
+          newOrReviewCount,
+          familiarCount
+        });
+      },
+
+      launchSession({ lessonNum, mode, baseTitle, questions, newOrReviewCount, familiarCount }) {
+        this.session = {
+          lessonNum,
+          mode,
+          baseTitle,
+          questions,
+          originalTotal: questions.length,
+          currentIndex: 0,
+          attempts: 0,
+          retriesCompleted: 0,
+          missedItemIds: new Set(),
+          streak: 0,
+          correctCount: 0,
+          xpEarned: 0,
+          startTime: Date.now(),
+          timerInterval: null,
+          answered: false,
+          builderSelected: [],
+          newOrReviewCount,
+          familiarCount
+        };
+
+        document.getElementById('lesson-title-bar').textContent = `${baseTitle} (1/${questions.length})`;
+        document.getElementById('lesson-streak').textContent = '0';
+        this.showView('view-lesson');
+        this.startTimer();
+        this.renderCurrentQuestion();
+      },
+
+      /* -----------------------------------------------------------------------
+         QUESTION BUILDERS
+         ----------------------------------------------------------------------- */
+      buildVocabQuestion(v, format, tag, vocabPool) {
+        if (format === 'starts_with_char' && v.startsWith) {
+          const targetChar = v.startsWith;
+          const nonMatching = this.shuffle(vocabPool.filter(item => item.startsWith !== targetChar && !item.jp.startsWith(targetChar))).slice(0, 3);
+          return {
+            itemId: v.id,
+            category: `Starts with 「${targetChar}」`,
+            tag,
+            mode: 'choice',
+            instruction: `Which Katakana word starts with 「${targetChar}」?`,
+            emoji: '✨',
+            promptMain: `「${targetChar}」からはじまるもの`,
+            promptSub: `Pick a word starting with ${targetChar}!`,
+            promptSubNoRomaji: `「${targetChar}」から はじまる ことば`,
+            speechText: v.hira,
+            hideAudioBeforeAnswer: true,
+            options: this.shuffle([v, ...nonMatching]).map(opt => ({
+              label: `${opt.emoji} ${opt.en}`,
+              sub: `${opt.jp} (${opt.romaji})`,
+              subNoRomaji: '',
+              isCorrect: opt.id === v.id
+            })),
+            explain: `${v.jp} (${v.en} ${v.emoji}) starts with 「${targetChar}」 — great for your worksheet!`
+          };
+        }
+
+        const distractors = this.shuffle(vocabPool.filter(item => item.id !== v.id)).slice(0, 3);
+
+        if (format === 'jp_to_en') {
+          return {
+            itemId: v.id,
+            category: v.startsWith === 'ワ' ? '「ワ」 Words' : 'Vocabulary',
+            tag,
+            mode: 'choice',
+            instruction: 'What does this Japanese word mean?',
+            emoji: '❓',
+            promptMain: v.jp,
+            promptSub: `${v.hira} (${v.romaji})`,
+            promptSubNoRomaji: v.jp !== v.hira ? v.hira : '',
+            speechText: v.hira,
+            options: this.shuffle([v, ...distractors]).map(opt => ({
+              label: opt.en,
+              sub: opt.emoji,
+              subNoRomaji: opt.emoji,
+              isCorrect: opt.id === v.id
+            })),
+            explain: `${v.jp} (${v.hira}) means "${v.en}" ${v.emoji}!${v.note ? ' ' + v.note : ''}`
+          };
+        }
+
+        return {
+          itemId: v.id,
+          category: v.group === 'animals' ? 'Animal Katakana' : (v.startsWith === 'ワ' ? '「ワ」 Words' : 'Vocabulary'),
+          tag,
+          mode: 'choice',
+          instruction: 'Pick the matching Japanese word!',
+          emoji: v.emoji,
+          promptMain: v.en,
+          promptSub: v.note || '',
+          promptSubNoRomaji: v.note || '',
+          speechText: v.hira,
+          hideAudioBeforeAnswer: true,
+          options: this.shuffle([v, ...distractors]).map(opt => ({
+            label: opt.jp,
+            sub: opt.romaji,
+            subNoRomaji: '',
+            isCorrect: opt.id === v.id
+          })),
+          explain: `"${v.en}" in Japanese is ${v.jp} (${v.hira})!`
+        };
+      },
+
+      buildKatakanaReadQuestion(k, format, tag, kataPool) {
+        // Pick smart look-alike distractors!
+        const confusableObjs = kataPool.filter(other => k.confusables.includes(other.char) && other.id !== k.id);
+        const restObjs = this.shuffle(kataPool.filter(other => other.id !== k.id && !k.confusables.includes(other.char)));
+        const distractors = [...this.shuffle(confusableObjs), ...restObjs].slice(0, 3);
+
+        if (format === 'hira_to_kata') {
+          return {
+            itemId: `${k.id}_read`,
+            category: 'Katakana Detective',
+            tag,
+            mode: 'choice',
+            instruction: `Which Katakana character matches Hiragana 「${k.hira}」?`,
+            emoji: k.exampleEmoji,
+            promptMain: k.hira,
+            promptSub: `Sound: "${k.romaji}" • as in ${k.exampleWord}`,
+            promptSubNoRomaji: `れい: ${k.exampleEmoji} ${k.exampleWord.split(' ')[1] || ''}`,
+            speechText: k.hira,
+            options: this.shuffle([k, ...distractors]).map(opt => ({
+              label: opt.char,
+              sub: opt.romaji,
+              subNoRomaji: '',
+              isCorrect: opt.id === k.id
+            })),
+            explain: `Hiragana 「${k.hira}」 matches Katakana 「${k.char}」 (${k.romaji}) — like in ${k.exampleWord}!`
+          };
+        }
+
+        return {
+          itemId: `${k.id}_read`,
+          category: 'Katakana Detective',
+          tag,
+          mode: 'choice',
+          instruction: 'Which Hiragana & word matches this Katakana?',
+          emoji: '🔍',
+          promptMain: k.char,
+          promptSub: '',
+          promptSubNoRomaji: '',
+          speechText: k.hira,
+          hideAudioBeforeAnswer: true,
+          options: this.shuffle([k, ...distractors]).map(opt => ({
+            label: `${opt.hira} (${opt.romaji})`,
+            sub: `${opt.exampleEmoji} ${opt.exampleWord}`,
+            subNoRomaji: `${opt.exampleEmoji}`,
+            isCorrect: opt.id === k.id
+          })),
+          explain: `Katakana 「${k.char}」 is "${k.hira}" (${k.romaji}) — like in ${k.exampleWord}! ${k.tip}`
+        };
+      },
+
+      buildWritingQuestion(k, tag, startGuided = false) {
+        return {
+          itemId: `${k.id}_write`,
+          category: 'Katakana Writing',
+          tag,
+          mode: 'writing',
+          charObj: k,
+          startGuided,
+          instruction: startGuided
+            ? `Trace Katakana 「${k.char}」 in the right stroke order!`
+            : `Draw Katakana for "${k.hira}" (${k.romaji})!`,
+          emoji: k.exampleEmoji,
+          promptMain: startGuided ? `${k.char} (${k.hira})` : `ひらがな: ${k.hira}`,
+          promptSub: `${k.strokes.length} strokes • as in ${k.exampleWord} (${k.romaji})`,
+          promptSubNoRomaji: `${k.strokes.length}かく (strokes) • ${k.exampleEmoji}`,
+          speechText: k.hira,
+          explain: `「${k.char}」 (${k.hira} / ${k.romaji}) has ${k.strokes.length} strokes — used in ${k.exampleWord}!`
+        };
+      },
+
+      buildAnimalSpellingQuestion(sp, tag) {
+        const bankTokens = this.shuffle([...sp.tokens, ...sp.distractors]).map((text, idx) => ({
+          uid: `sp_tok_${idx}`,
+          text
+        }));
+
+        return {
+          itemId: sp.id,
+          category: 'Katakana Speller (#2)',
+          tag,
+          mode: 'builder',
+          instruction: 'Spell this animal in Katakana (just like Worksheet #2)!',
+          emoji: sp.emoji,
+          promptMain: sp.en,
+          promptSub: `Tap the Katakana characters in order (${sp.romaji})`,
+          promptSubNoRomaji: `ひらがな: ${sp.hira}`,
+          speechText: sp.hira,
+          hideAudioBeforeAnswer: true,
+          joinWithoutSpaces: true,
+          correctTokens: sp.tokens,
+          bankTokens,
+          explain: `${sp.emoji} ${sp.en} is spelled ${sp.jp} (${sp.tokens.join('・')}) in Katakana!`
+        };
+      },
+
+      buildSentenceQuestion(s, tag) {
+        const bankTokens = this.shuffle([...s.tokens, ...s.distractors]).map((text, idx) => ({
+          uid: `s_tok_${idx}`,
+          text
+        }));
+
+        return {
+          itemId: s.id,
+          category: 'Zodiac Sentences (#3)',
+          tag,
+          mode: 'builder',
+          instruction: 'Put the words in order to make a correct sentence!',
+          emoji: '🧩',
+          promptMain: s.en,
+          promptSub: s.hint,
+          promptSubNoRomaji: s.hint,
+          speechText: s.speech,
+          hideAudioBeforeAnswer: true,
+          joinWithoutSpaces: false,
+          correctTokens: s.tokens,
+          bankTokens,
+          explain: `${s.tokens.join(' ')}。 (${s.romaji})`
+        };
+      },
+
+      /* -----------------------------------------------------------------------
+         LESSON TIMER & QUESTION RENDERER
+         ----------------------------------------------------------------------- */
+      startTimer() {
+        if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+        this.session.timerInterval = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - this.session.startTime) / 1000);
+          const mins = Math.floor(elapsed / 60);
+          const secs = String(elapsed % 60).padStart(2, '0');
+          document.getElementById('lesson-timer').textContent = `${mins}:${secs}`;
+        }, 500);
+      },
+
+      speakCurrentPrompt() {
+        const q = this.session.questions[this.session.currentIndex];
+        if (q && q.speechText) SoundFX.speakJapanese(q.speechText);
+      },
+
+      renderCurrentQuestion() {
+        const q = this.session.questions[this.session.currentIndex];
+        this.session.answered = false;
+        this.session.builderSelected = [];
+
+        const pct = Math.min(100, Math.round((this.session.correctCount / Math.max(1, this.session.originalTotal)) * 100));
+        document.getElementById('lesson-progress-bar').style.width = `${pct}%`;
+
+        const titleBar = document.getElementById('lesson-title-bar');
+        if (q.isRetry) {
+          const remaining = this.session.questions.length - this.session.currentIndex;
+          titleBar.textContent = `🔁 Mistake Review (${remaining} left)`;
+        } else {
+          titleBar.textContent = `${this.session.baseTitle} (${this.session.currentIndex + 1}/${this.session.originalTotal})`;
+        }
+
+        // Category Badge
+        const catBadge = document.getElementById('q-type-badge');
+        catBadge.textContent = q.category;
+        if (q.mode === 'writing') {
+          catBadge.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+        } else if (q.mode === 'builder') {
+          catBadge.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-700';
+        } else {
+          catBadge.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-700';
+        }
+
+        // Adaptive Badge
+        const adaptBadge = document.getElementById('q-adaptive-badge');
+        if (q.isRetry) {
+          adaptBadge.textContent = q.mode === 'writing' ? '🔁 Try From Memory!' : '🔁 Try Again!';
+          adaptBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
+        } else if (q.tag === 'review') {
+          adaptBadge.textContent = '🎯 Practicing';
+          adaptBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700';
+        } else if (q.tag === 'familiar') {
+          adaptBadge.textContent = '💪 Familiar Boost';
+          adaptBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+        } else {
+          adaptBadge.textContent = '✨ New Discovery';
+          adaptBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-700';
+        }
+
+        // Prompt
+        document.getElementById('q-instruction').textContent = q.instruction;
+        const emojiEl = document.getElementById('q-emoji');
+        if (q.emoji) {
+          emojiEl.textContent = q.emoji;
+          emojiEl.classList.remove('hidden');
+        } else {
+          emojiEl.classList.add('hidden');
+        }
+
+        document.getElementById('q-prompt-main').textContent = q.promptMain;
+
+        const subEl = document.getElementById('q-prompt-sub');
+        const subText = this.state.showRomaji
+          ? q.promptSub
+          : (q.promptSubNoRomaji !== undefined ? q.promptSubNoRomaji : q.promptSub);
+        if (subText) {
+          subEl.textContent = subText;
+          subEl.classList.remove('hidden');
+        } else {
+          subEl.classList.add('hidden');
+        }
+
+        document.getElementById('btn-speak-prompt').classList.toggle('hidden', !!q.hideAudioBeforeAnswer);
+        document.getElementById('feedback-box').classList.add('hidden');
+
+        // Toggle between Choice / Builder / Writing Pad
+        const optGrid = document.getElementById('options-grid');
+        const builderArea = document.getElementById('builder-area');
+        const writingArea = document.getElementById('writing-area');
+
+        optGrid.classList.toggle('hidden', q.mode !== 'choice');
+        builderArea.classList.toggle('hidden', q.mode !== 'builder');
+        writingArea.classList.toggle('hidden', q.mode !== 'writing');
+
+        if (q.mode === 'choice') {
+          optGrid.innerHTML = '';
+          q.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-3d bg-slate-50 hover:bg-emerald-50 text-slate-800 border-2 border-slate-200 border-b-4 hover:border-emerald-300 rounded-2xl p-4 text-left transition-all flex flex-col justify-center min-h-[76px]';
+            btn.onclick = () => this.handleChoiceClick(idx);
+
+            const optSubText = this.state.showRomaji
+              ? opt.sub
+              : (opt.subNoRomaji !== undefined ? opt.subNoRomaji : '');
+            btn.innerHTML = `
+              <div class="font-jp font-bold text-lg sm:text-xl leading-snug">${opt.label}</div>
+              ${optSubText ? `<div class="text-xs font-semibold text-slate-500 mt-0.5">${optSubText}</div>` : ''}
+            `;
+            optGrid.appendChild(btn);
+          });
+        } else if (q.mode === 'builder') {
+          this.renderBuilderUI();
+        } else if (q.mode === 'writing') {
+          WritingPad.loadCharacter(q.charObj, !!q.startGuided, (passedMemoryFirstTry) => {
+            if (this.session.answered) return;
+            this.session.answered = true;
+            // In explicit "Teach Me" guided lesson mode, completing the guided trace counts as completing that step
+            // (while keeping mastery in 'review' until tested from memory!)
+            if (q.startGuided) {
+              this.finishWritingGuidedStep(q);
+            } else {
+              this.finishQuestionEvaluation(passedMemoryFirstTry, q, !passedMemoryFirstTry);
+            }
+          });
+        }
+      },
+
+      handleChoiceClick(idx) {
+        if (this.session.answered) return;
+        this.session.answered = true;
+
+        const q = this.session.questions[this.session.currentIndex];
+        const chosen = q.options[idx];
+        const buttons = document.querySelectorAll('#options-grid button');
+
+        buttons.forEach((btn, i) => {
+          btn.disabled = true;
+          if (q.options[i].isCorrect) {
+            btn.className = 'rounded-2xl p-4 text-left border-2 border-emerald-500 bg-emerald-50 text-emerald-900 flex flex-col justify-center min-h-[76px]';
+          } else if (i === idx && !chosen.isCorrect) {
+            btn.className = 'rounded-2xl p-4 text-left border-2 border-rose-400 bg-rose-50 text-rose-900 flex flex-col justify-center min-h-[76px] animate-shake';
+          } else {
+            btn.className = 'rounded-2xl p-4 text-left border-2 border-slate-200 bg-slate-50 text-slate-400 opacity-60 flex flex-col justify-center min-h-[76px]';
+          }
+        });
+
+        this.finishQuestionEvaluation(chosen.isCorrect, q);
+      },
+
+      /* -----------------------------------------------------------------------
+         BUILDER INTERACTIONS (ANIMAL SPELLER & ZODIAC SENTENCES)
+         ----------------------------------------------------------------------- */
+      renderBuilderUI() {
+        const q = this.session.questions[this.session.currentIndex];
+        const dropzone = document.getElementById('builder-dropzone');
+        const bank = document.getElementById('builder-bank');
+
+        if (this.session.builderSelected.length === 0) {
+          dropzone.innerHTML = `<span class="text-sm text-emerald-600 font-bold">${q.joinWithoutSpaces ? 'Tap the Katakana tiles in order!' : 'Tap the Japanese word tiles in order!'}</span>`;
+        } else {
+          dropzone.innerHTML = '';
+          this.session.builderSelected.forEach((tok, idx) => {
+            const tile = document.createElement('button');
+            tile.disabled = this.session.answered;
+            tile.className = 'btn-3d bg-emerald-600 text-white font-jp font-bold px-3.5 py-2 rounded-xl border-2 border-emerald-800 border-b-4 text-base sm:text-lg';
+            tile.textContent = tok.text;
+            tile.onclick = () => {
+              if (this.session.answered) return;
+              SoundFX.playClick();
+              this.session.builderSelected.splice(idx, 1);
+              this.renderBuilderUI();
+            };
+            dropzone.appendChild(tile);
+          });
+        }
+
+        bank.innerHTML = '';
+        const selectedIds = new Set(this.session.builderSelected.map(t => t.uid));
+        q.bankTokens.forEach(tok => {
+          const isUsed = selectedIds.has(tok.uid);
+          const tile = document.createElement('button');
+          tile.disabled = isUsed || this.session.answered;
+          tile.className = isUsed
+            ? 'bg-slate-100 text-slate-300 font-jp font-bold px-4 py-2.5 rounded-xl border-2 border-slate-200 text-base sm:text-lg cursor-default'
+            : 'btn-3d bg-white hover:bg-emerald-50 text-slate-800 font-jp font-bold px-4 py-2.5 rounded-xl border-2 border-slate-300 border-b-4 text-base sm:text-lg';
+          tile.textContent = tok.text;
+          tile.onclick = () => {
+            if (isUsed || this.session.answered) return;
+            SoundFX.playClick();
+            this.session.builderSelected.push(tok);
+            this.renderBuilderUI();
+          };
+          bank.appendChild(tile);
+        });
+
+        document.getElementById('btn-builder-clear').disabled = this.session.answered;
+        document.getElementById('btn-builder-check').disabled = this.session.answered || this.session.builderSelected.length === 0;
+      },
+
+      clearBuilder() {
+        if (this.session.answered) return;
+        SoundFX.playClick();
+        this.session.builderSelected = [];
+        this.renderBuilderUI();
+      },
+
+      checkBuilderAnswer() {
+        if (this.session.answered || this.session.builderSelected.length === 0) return;
+        this.session.answered = true;
+        const q = this.session.questions[this.session.currentIndex];
+        const built = this.session.builderSelected.map(t => t.text).join('');
+        const target = q.correctTokens.join('');
+        const isCorrect = built === target;
+        this.renderBuilderUI();
+        this.finishQuestionEvaluation(isCorrect, q);
+      },
+
+      /* -----------------------------------------------------------------------
+         EVALUATION, RETRIES & FEEDBACK
+         ----------------------------------------------------------------------- */
+      finishWritingGuidedStep(q) {
+        this.session.attempts += 1;
+        this.session.correctCount += 1;
+        this.session.streak += 1;
+        // Guided trace teaches the character; keep in 'review' if not already familiar so Memory Test checks it later!
+        if (this.classifyItem(q.itemId) === 'new') {
+          this.recordMastery(q.itemId, false);
+        }
+
+        const pct = Math.min(100, Math.round((this.session.correctCount / Math.max(1, this.session.originalTotal)) * 100));
+        document.getElementById('lesson-progress-bar').style.width = `${pct}%`;
+
+        const gained = 10;
+        this.session.xpEarned += gained;
+        this.state.xp += gained;
+        this.saveState();
+        this.updateHeaderUI();
+
+        SoundFX.playCorrect();
+        if (q.speechText) setTimeout(() => SoundFX.speakJapanese(q.speechText), 150);
+
+        const feedbackBox = document.getElementById('feedback-box');
+        document.getElementById('feedback-title').textContent = `✍️ Great Stroke Order! +${gained} XP`;
+        document.getElementById('feedback-explain').textContent = `${q.explain} Try "🧠 Test My Memory" when you're ready to draw it without the guide!`;
+        document.getElementById('btn-next-q').className = 'btn-3d shrink-0 bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-emerald-700 border-b-4 text-base';
+        feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 animate-pop';
+        feedbackBox.classList.remove('hidden');
+      },
+
+      finishQuestionEvaluation(isCorrect, q, learnedWithGuide = false) {
+        this.session.attempts += 1;
+
+        if (!isCorrect) {
+          this.session.missedItemIds.add(q.itemId);
+          if (!q.isRetry) {
+            this.recordMastery(q.itemId, false);
+          }
+        } else if (!q.isRetry && !this.session.missedItemIds.has(q.itemId)) {
+          this.recordMastery(q.itemId, true);
+        }
+
+        document.getElementById('btn-speak-prompt').classList.remove('hidden');
+        if (q.speechText) {
+          setTimeout(() => SoundFX.speakJapanese(q.speechText), 180);
+        }
+
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackExplain = document.getElementById('feedback-explain');
+        const nextBtn = document.getElementById('btn-next-q');
+
+        if (isCorrect) {
+          this.session.correctCount += 1;
+          if (q.isRetry) this.session.retriesCompleted += 1;
+          this.session.streak += 1;
+          if (this.session.streak > this.state.bestStreak) {
+            this.state.bestStreak = this.session.streak;
+          }
+
+          const pct = Math.min(100, Math.round((this.session.correctCount / Math.max(1, this.session.originalTotal)) * 100));
+          document.getElementById('lesson-progress-bar').style.width = `${pct}%`;
+
+          const bonus = this.session.streak >= 3 ? 5 : 0;
+          const gained = 10 + bonus;
+          this.session.xpEarned += gained;
+          this.state.xp += gained;
+          this.saveState();
+          this.updateHeaderUI();
+
+          if (this.session.streak === 3 || this.session.streak === 5 || (this.session.streak > 5 && this.session.streak % 3 === 0)) {
+            SoundFX.playStreak();
+            Confetti.burst(55);
+            this.showStreakToast(this.session.streak);
+          } else {
+            SoundFX.playCorrect();
+          }
+
+          feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 animate-pop';
+          feedbackTitle.textContent = q.isRetry
+            ? `🌟 Nailed it on the retry! +${gained} XP`
+            : (bonus > 0 ? `🔥 Streak Bonus! +${gained} XP` : `🎉 Awesome! +${gained} XP`);
+          nextBtn.className = 'btn-3d shrink-0 bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-emerald-700 border-b-4 text-base';
+        } else {
+          this.session.streak = 0;
+          if (!learnedWithGuide) {
+            SoundFX.playWrong();
+          } else {
+            SoundFX.playCorrect();
+          }
+
+          // Queue end-of-lesson Mistake / Memory Retry
+          const retryQ = {
+            ...q,
+            isRetry: true,
+            startGuided: false,
+            options: q.options ? this.shuffle(q.options) : undefined,
+            bankTokens: q.bankTokens ? this.shuffle(q.bankTokens) : undefined
+          };
+          this.session.questions.push(retryQ);
+
+          if (learnedWithGuide) {
+            feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-amber-300 bg-amber-50 text-amber-900 animate-pop';
+            feedbackTitle.textContent = '✍️ Nice tracing! You’ll try it from memory at the end:';
+            nextBtn.className = 'btn-3d shrink-0 bg-amber-500 hover:bg-amber-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-amber-700 border-b-4 text-base';
+          } else {
+            feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-rose-300 bg-rose-50 text-rose-900 animate-pop';
+            feedbackTitle.textContent = '💡 Good try! We’ll try this one again at the end:';
+            nextBtn.className = 'btn-3d shrink-0 bg-rose-500 hover:bg-rose-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-rose-700 border-b-4 text-base';
+          }
+        }
+
+        document.getElementById('lesson-streak').textContent = this.session.streak;
+        if (isCorrect && this.session.streak >= 2) {
+          const pill = document.getElementById('lesson-streak-pill');
+          pill.classList.remove('animate-streak');
+          void pill.offsetWidth;
+          pill.classList.add('animate-streak');
+        }
+
+        feedbackExplain.textContent = q.explain;
+        feedbackBox.classList.remove('hidden');
+      },
+
+      showStreakToast(streak) {
+        const banner = document.getElementById('streak-banner');
+        const text = document.getElementById('streak-banner-text');
+        text.textContent = streak >= 5
+          ? `${streak} in a row! UNSTOPPABLE!`
+          : `${streak} in a row! You're on fire!`;
+        banner.classList.remove('hidden');
+        setTimeout(() => banner.classList.add('hidden'), 2000);
+      },
+
+      nextQuestion() {
+        SoundFX.playClick();
+        WritingPad.stopAnimation();
+        this.session.currentIndex += 1;
+        if (this.session.currentIndex >= this.session.questions.length) {
+          this.completeLesson();
+        } else {
+          this.renderCurrentQuestion();
+        }
+      },
+
+      completeLesson() {
+        if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+        document.getElementById('lesson-progress-bar').style.width = '100%';
+
+        const elapsed = Math.floor((Date.now() - this.session.startTime) / 1000);
+        const mins = Math.floor(elapsed / 60);
+        const secs = String(elapsed % 60).padStart(2, '0');
+        const accuracy = Math.round((this.session.correctCount / Math.max(1, this.session.attempts)) * 100);
+
+        const completionBonus = 30;
+        this.session.xpEarned += completionBonus;
+        this.state.xp += completionBonus;
+
+        const sec = this.getSection();
+        const prevCompleted = this.getLessonsCompleted(sec.id);
+        if (this.session.lessonNum > 0 && this.session.lessonNum > prevCompleted) {
+          this.state.sectionLessonsCompleted[sec.id] = this.session.lessonNum;
+        }
+        this.saveState();
+        this.updateHeaderUI();
+
+        SoundFX.playLessonComplete();
+        Confetti.burst(110);
+
+        document.getElementById('summary-xp').textContent = `+${this.session.xpEarned}`;
+        document.getElementById('summary-accuracy').textContent = `${accuracy}%`;
+        document.getElementById('summary-time').textContent = `${mins}:${secs}`;
+        document.getElementById('summary-subtitle').textContent =
+          accuracy >= 85 ? 'Incredible work! You are a Katakana superstar!' : 'Awesome practice! Every stroke makes your Japanese stronger!';
+
+        const noteEl = document.getElementById('summary-adaptive-note');
+        const retryNote = this.session.retriesCompleted > 0
+          ? ` You also conquered <strong>${this.session.retriesCompleted} review item${this.session.retriesCompleted > 1 ? 's' : ''}</strong> at the end — they'll stay in <strong>🎯 Practicing</strong> until you get them on the first try in a future lesson!`
+          : '';
+
+        if (this.session.mode === 'bonus_writing') {
+          noteEl.innerHTML = `
+            <strong class="font-display text-amber-700 block mb-1">❄️ Winter Break Diary Practice Complete!</strong>
+            Great job!${retryNote} Now pick your favorite winter words to write your sentences and draw your picture on <strong>G3 Homework #14.2</strong>!
+          `;
+        } else if (this.session.mode === 'writing_guided' || this.session.mode === 'writing_memory') {
+          noteEl.innerHTML = `
+            <strong class="font-display text-emerald-700 block mb-1">✍️ Katakana Writing Dojo Complete!</strong>
+            Awesome handwriting practice!${retryNote} Characters drawn from memory without the guide graduate to <strong>💪 Familiar</strong>!
+          `;
+        } else if (this.session.lessonNum === 1) {
+          noteEl.innerHTML = `
+            <strong class="font-display text-sky-700 block mb-1">🌱 Word Discovery Complete!</strong>
+            Now Nihongo Quest knows which animals and 「ワ」 words you already know.${retryNote} Next up: <strong>Katakana Detective &amp; Stroke Writing</strong>!
+          `;
+        } else {
+          const pctNew = Math.round((this.session.newOrReviewCount / Math.max(1, this.session.originalTotal)) * 100);
+          const pctFam = 100 - pctNew;
+          noteEl.innerHTML = `
+            <strong class="font-display text-sky-700 block mb-1">🧠 Adaptive Lesson Breakdown</strong>
+            This lesson mixed <strong>${pctNew}% new/practicing items</strong> with <strong>${pctFam}% familiar review</strong>.${retryNote}
+          `;
+        }
+
+        this.showView('view-summary');
+      },
+
+      /* -----------------------------------------------------------------------
+         STUDY DOJO MODAL (WORDS / KATAKANA WRITING DOJO / WINTER DIARY / TIPS)
+         ----------------------------------------------------------------------- */
+      openStudyModal(defaultTab = 'vocab') {
+        SoundFX.playClick();
+        document.getElementById('study-modal').classList.remove('hidden');
+        this.switchStudyTab(defaultTab);
+      },
+
+      closeStudyModal() {
+        SoundFX.playClick();
+        document.getElementById('study-modal').classList.add('hidden');
+      },
+
+      buildSvgForChar(k, svgId) {
+        const colors = ['#10b981', '#0ea5e9', '#8b5cf6', '#f59e0b'];
+        const pathsHtml = k.strokes.map((st, idx) => {
+          const d = st.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt[0]} ${pt[1]}`).join(' ');
+          const len = Math.ceil(WritingPad.polylineLength(st)) + 10;
+          const col = colors[idx % colors.length];
+          return `
+            <path d="${d}" fill="none" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="stroke-anim-path" data-len="${len}" data-idx="${idx}" d="${d}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="${st[0][0]}" cy="${st[0][1]}" r="8" fill="${col}" />
+            <text x="${st[0][0]}" y="${st[0][1] + 3.5}" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold" font-family="Nunito, sans-serif">${idx + 1}</text>
+          `;
+        }).join('');
+
+        return `
+          <svg id="${svgId}" viewBox="0 0 100 100" class="w-20 h-20 bg-white rounded-2xl border-2 border-slate-200 shrink-0">
+            <line x1="50" y1="6" x2="50" y2="94" stroke="#f1f5f9" stroke-width="1.5" stroke-dasharray="4 4" />
+            <line x1="6" y1="50" x2="94" y2="50" stroke="#f1f5f9" stroke-width="1.5" stroke-dasharray="4 4" />
+            ${pathsHtml}
+          </svg>
+        `;
+      },
+
+      animateSvgCard(svgId, hira) {
+        SoundFX.speakJapanese(hira);
+        const svg = document.getElementById(svgId);
+        if (!svg) return;
+        const paths = svg.querySelectorAll('.stroke-anim-path');
+        paths.forEach((p) => {
+          const len = Number(p.dataset.len) || 120;
+          p.style.transition = 'none';
+          p.style.strokeDasharray = `${len}`;
+          p.style.strokeDashoffset = `${len}`;
+        });
+        // Force reflow then animate sequentially
+        void svg.getBoundingClientRect();
+        paths.forEach((p, idx) => {
+          setTimeout(() => {
+            p.style.transition = 'stroke-dashoffset 0.48s ease-in-out';
+            p.style.strokeDashoffset = '0';
+          }, idx * 520);
+        });
+      },
+
+      switchStudyTab(tab) {
+        const sec = this.getSection();
+        const tabVocab = document.getElementById('tab-vocab');
+        const tabKatakana = document.getElementById('tab-katakana');
+        const tabWriting = document.getElementById('tab-writing');
+        const tabGrammar = document.getElementById('tab-grammar');
+        const body = document.getElementById('study-modal-body');
+
+        tabVocab.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-sky-700';
+        tabKatakana.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-emerald-700';
+        tabWriting.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-amber-600';
+        tabGrammar.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-purple-600';
+
+        if (tab === 'vocab') {
+          tabVocab.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-sky-600 text-white';
+
+          const waGroup = sec.vocab.filter(v => v.group === 'wa_words');
+          const animalGroup = sec.vocab.filter(v => v.group === 'animals');
+          const zodiacGroup = sec.vocab.filter(v => v.group === 'zodiac');
+          const kataStarterGroup = sec.vocab.filter(v => v.group === 'kata_words');
+
+          const renderGroup = (list) => list.map(v => `
+            <button onclick="SoundFX.speakJapanese('${v.hira}')" class="flex items-center justify-between bg-slate-50 hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-300 rounded-2xl p-3 text-left transition-colors">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">${v.emoji}</span>
+                <div>
+                  <div class="font-jp font-bold text-lg text-slate-800">${v.jp}</div>
+                  <div class="text-xs font-semibold text-sky-600">${v.jp !== v.hira ? `${v.hira} • ` : ''}${v.romaji}</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-sm text-slate-700">${v.en}</div>
+                <div class="text-[11px] text-slate-400">🔊 Tap</div>
+              </div>
+            </button>
+          `).join('');
+
+          body.innerHTML = `
+            <div class="space-y-5">
+              <p class="text-xs sm:text-sm text-slate-500 font-medium">Tap any word to hear how it sounds in Japanese! 🔊</p>
+
+              <div>
+                <h4 class="font-display font-bold text-emerald-700 text-sm sm:text-base mb-2">① Words that Start with 「ワ」 (Pick 3 for Worksheet #1!)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${renderGroup(waGroup)}</div>
+              </div>
+
+              <div>
+                <h4 class="font-display font-bold text-sky-700 text-sm sm:text-base mb-2">② Picture Animals in Katakana (Worksheet #2)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${renderGroup(animalGroup)}</div>
+              </div>
+
+              <div>
+                <h4 class="font-display font-bold text-purple-700 text-sm sm:text-base mb-2">③ Zodiac &amp; Sentence Words (Worksheet #3)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${renderGroup(zodiacGroup)}</div>
+              </div>
+
+              <div>
+                <h4 class="font-display font-bold text-amber-700 text-sm sm:text-base mb-2">✨ Starter Words for サ・シ・ス・セ・ソ・タ・チ・ツ・テ・ト</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${renderGroup(kataStarterGroup)}</div>
+              </div>
+            </div>
+          `;
+        } else if (tab === 'katakana') {
+          tabKatakana.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-emerald-600 text-white';
+
+          body.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h4 class="font-display font-bold text-emerald-900 text-base">✍️ Interactive Katakana Stroke Dojo</h4>
+                  <span class="text-xs font-bold text-emerald-700">11 Characters (サ〜ト + ワ)</span>
+                </div>
+                <p class="text-xs sm:text-sm text-emerald-800">
+                  Tap <strong>▶ Watch</strong> on any card to animate its stroke order, or tap <strong>✍️ Draw</strong> to practice drawing it!
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                  <button onclick="app.startCustomWritingSession(true)" class="btn-3d flex-1 bg-white hover:bg-emerald-100 text-emerald-800 font-display font-bold py-2 px-3 rounded-xl border-2 border-emerald-300 border-b-4 text-xs sm:text-sm">
+                    👀 Teach Me All (Guided)
+                  </button>
+                  <button onclick="app.startCustomWritingSession(false)" class="btn-3d flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold py-2 px-3 rounded-xl border-2 border-emerald-800 border-b-4 text-xs sm:text-sm">
+                    🧠 Test My Memory
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-3">
+                ${sec.katakana.map((k) => {
+                  const svgId = `dojo_svg_${k.id}`;
+                  const status = this.classifyItem(`${k.id}_write`);
+                  const badge = status === 'familiar'
+                    ? '<span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">💪 Can Write!</span>'
+                    : status === 'review'
+                      ? '<span class="text-[11px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">🎯 Practicing</span>'
+                      : '<span class="text-[11px] font-bold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">✨ New</span>';
+
+                  return `
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="flex items-center gap-3.5">
+                        ${this.buildSvgForChar(k, svgId)}
+                        <div class="space-y-1">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-jp font-extrabold text-2xl text-slate-800">${k.char}</span>
+                            <span class="text-sm font-bold text-emerald-600">= ${k.hira} (${k.romaji})</span>
+                            ${badge}
+                          </div>
+                          <div class="text-xs font-bold text-slate-600">${k.exampleEmoji} ${k.exampleWord} • ${k.strokes.length} strokes</div>
+                          <p class="text-xs text-slate-500 leading-snug">${k.tip}</p>
+                        </div>
+                      </div>
+                      <div class="flex sm:flex-col gap-2 shrink-0">
+                        <button onclick="app.animateSvgCard('${svgId}', '${k.hira}')" class="btn-3d flex-1 bg-sky-50 hover:bg-sky-100 text-sky-700 font-display font-bold px-3 py-1.5 rounded-xl border-2 border-sky-200 border-b-4 text-xs">
+                          ▶ Watch
+                        </button>
+                        <button onclick="app.startCustomWritingSession(true, '${k.id}')" class="btn-3d flex-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-display font-bold px-3 py-1.5 rounded-xl border-2 border-emerald-200 border-b-4 text-xs">
+                          ✍️ Teach
+                        </button>
+                        <button onclick="app.startCustomWritingSession(false, '${k.id}')" class="btn-3d flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display font-bold px-3 py-1.5 rounded-xl border-2 border-indigo-200 border-b-4 text-xs">
+                          🧠 Test
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        } else if (tab === 'writing') {
+          tabWriting.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-amber-500 text-white';
+
+          const nouns = sec.writingVocab.filter(w => w.topic === 'nouns');
+          const verbs = sec.writingVocab.filter(w => w.topic === 'verbs');
+
+          const renderCards = (list) => list.map(v => `
+            <button onclick="SoundFX.speakJapanese('${v.hira}')" class="flex items-center justify-between bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-300 rounded-2xl p-3 text-left transition-colors">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">${v.emoji}</span>
+                <div>
+                  <div class="font-jp font-bold text-lg text-slate-800">${v.jp}</div>
+                  <div class="text-xs font-semibold text-amber-600">${v.romaji} • <span class="text-slate-400">${v.pos}</span></div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-sm text-slate-700">${v.en}</div>
+                <div class="text-[11px] text-slate-400">🔊 Tap</div>
+              </div>
+            </button>
+          `).join('');
+
+          body.innerHTML = `
+            <div class="space-y-5">
+              <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 space-y-2">
+                <h4 class="font-display font-bold text-amber-900 text-base">❄️ HW #14.2: What You Did Over Winter Break</h4>
+                <p class="text-xs sm:text-sm text-amber-800">
+                  Easy sentence patterns you can fill in with your own winter break ideas:
+                </p>
+                <div class="bg-white/80 rounded-xl p-2.5 text-xs sm:text-sm font-jp font-bold text-slate-700 space-y-1">
+                  <div>• ふゆやすみに <span class="text-amber-600">[Place / Activity]</span> に いきました。 <span class="font-sans text-slate-400 font-normal">(I went to ___)</span></div>
+                  <div>• <span class="text-amber-600">[Who]</span> と <span class="text-amber-600">[Game / Snow]</span> で あそびました。 <span class="font-sans text-slate-400 font-normal">(I played ___ with ___)</span></div>
+                  <div>• <span class="text-amber-600">[Food]</span> を たべました。たのしかったです！ <span class="font-sans text-slate-400 font-normal">(I ate ___. It was fun!)</span></div>
+                </div>
+              </div>
+
+              <div>
+                <h5 class="font-display font-bold text-slate-700 text-sm sm:text-base mb-2">⛄ Winter Break Nouns &amp; People</h5>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${renderCards(nouns)}</div>
+              </div>
+
+              <div>
+                <h5 class="font-display font-bold text-slate-700 text-sm sm:text-base mb-2">✨ Past-Tense Action Words (〜ました)</h5>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${renderCards(verbs)}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          tabGrammar.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-purple-600 text-white';
+
+          body.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 space-y-2">
+                <h4 class="font-display font-bold text-purple-900 text-base">🐉 Zodiac Year Sentences (〜どし です)</h4>
+                <p class="text-xs sm:text-sm text-purple-900">
+                  In Japanese, you say someone's Zodiac animal year by adding <strong>どし (doshi)</strong> right after the Katakana animal!
+                </p>
+                <div class="bg-white rounded-xl p-3 border border-purple-200 font-jp font-bold text-sm sm:text-base text-slate-800">
+                  <span class="text-sky-600">[Person / Year]</span> は <span class="text-purple-600">[Animal]どし</span> です。
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5">
+                  <div class="text-xs font-bold uppercase text-purple-600">Sheep Year (2027)</div>
+                  <div class="font-jp font-extrabold text-lg text-slate-800 mt-1">らいねん は ヒツジどし です。</div>
+                  <div class="text-xs text-slate-600 mt-1">Next year is the Year of the Sheep. 🐑</div>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5">
+                  <div class="text-xs font-bold uppercase text-purple-600">Horse Year</div>
+                  <div class="font-jp font-extrabold text-lg text-slate-800 mt-1">ぼく は ウマどし です。</div>
+                  <div class="text-xs text-slate-600 mt-1">I am the Year of the Horse. 🐴</div>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5">
+                  <div class="text-xs font-bold uppercase text-purple-600">Boar Year</div>
+                  <div class="font-jp font-extrabold text-lg text-slate-800 mt-1">おかあさん は イノシシどし です。</div>
+                  <div class="text-xs text-slate-600 mt-1">Mom is the Year of the Boar. 🐗</div>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5">
+                  <div class="text-xs font-bold uppercase text-purple-600">Mouse Year</div>
+                  <div class="font-jp font-extrabold text-lg text-slate-800 mt-1">おとうさん は ネズミどし です。</div>
+                  <div class="text-xs text-slate-600 mt-1">Dad is the Year of the Mouse. 🐭</div>
+                </div>
+              </div>
+
+              <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 space-y-2">
+                <h4 class="font-display font-bold text-sky-900 text-base">🔍 Katakana Look-Alike Secret Tricks!</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                  <div class="bg-white rounded-xl p-3 border border-sky-200">
+                    <div class="font-jp font-extrabold text-lg text-emerald-700">シ (shi) vs ツ (tsu)</div>
+                    <p class="text-slate-600 mt-1"><strong>シ</strong> has 2 sideways ticks on the <strong>LEFT</strong> and sweeps <strong>UP ↗</strong>.<br/><strong>ツ</strong> has 2 vertical ticks at the <strong>TOP</strong> and drops <strong>DOWN ↙</strong>!</p>
+                  </div>
+                  <div class="bg-white rounded-xl p-3 border border-sky-200">
+                    <div class="font-jp font-extrabold text-lg text-indigo-700">ソ (so) vs ン (n)</div>
+                    <p class="text-slate-600 mt-1"><strong>ソ</strong> lines up across the <strong>TOP</strong> and sweeps <strong>DOWN ↙</strong>.<br/><strong>ン</strong> starts on the <strong>LEFT</strong> and sweeps <strong>UP ↗</strong>!</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         RESET MODAL
+         ----------------------------------------------------------------------- */
+      openResetModal() {
+        SoundFX.playClick();
+        document.getElementById('reset-modal').classList.remove('hidden');
+      },
+
+      closeResetModal() {
+        SoundFX.playClick();
+        document.getElementById('reset-modal').classList.add('hidden');
+      },
+
+      confirmReset() {
+        localStorage.removeItem(STORAGE_KEY);
+        this.state = {
+          xp: 0,
+          bestStreak: 0,
+          sectionLessonsCompleted: {},
+          showRomaji: false,
+          soundEnabled: true,
+          mastery: {}
+        };
+        this.closeResetModal();
+        this.updateHeaderUI();
+        this.renderHome();
+      }
+    };
+
+    function startNihongoQuestG3() {
+      if (window.__nihongoQuestG3Started) return;
+      window.__nihongoQuestG3Started = true;
+      app.init();
+    }
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      startNihongoQuestG3();
+    } else {
+      window.addEventListener('DOMContentLoaded', startNihongoQuestG3);
+      window.addEventListener('load', startNihongoQuestG3);
+    }
+  </script>
+</body>
+</html>
