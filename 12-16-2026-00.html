@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nihongo Quest - Japanese Homework Game</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js for Celebratory Sound Effects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Friendly Kid-Oriented & Japanese Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Nunito', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif'],
+            jp: ['"M PLUS Rounded 1c"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #f0f9ff 0%, #eef2ff 50%, #fdf4ff 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Duolingo-style 3D tactile buttons */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    /* Fun animations */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes streakPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .animate-streak {
+      animation: streakPulse 0.6s ease-in-out 2;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="text-slate-800 selection:bg-indigo-200">
+  <!-- Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Celebratory Streak Toast -->
+  <div id="streak-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-none">
+    <div class="bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-display font-bold px-6 py-3 rounded-full shadow-xl border-2 border-white flex items-center gap-2 text-base sm:text-lg animate-pop">
+      <span id="streak-banner-icon" class="text-2xl">🔥</span>
+      <span id="streak-banner-text">3 in a row! Amazing!</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-indigo-100 shadow-sm">
+    <div class="max-w-3xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand / Home Button -->
+      <button onclick="app.goHome()" class="flex items-center gap-2 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-xl shadow-md group-hover:scale-105 transition-transform">
+          🦊
+        </div>
+        <div class="leading-tight">
+          <div class="font-display font-bold text-indigo-700 text-base sm:text-lg">Nihongo Quest</div>
+          <div class="text-[11px] font-bold text-slate-400 hidden sm:block">5th Grade Japanese Adventure</div>
+        </div>
+      </button>
+
+      <!-- Stats & Quick Toggles -->
+      <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+        <!-- Week / Date Section Switcher -->
+        <div class="relative">
+          <select id="section-selector" onchange="app.switchSection(this.value)" aria-label="Select Homework Week" class="appearance-none bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-200 text-indigo-700 font-display font-bold text-xs sm:text-sm rounded-xl pl-2.5 pr-7 py-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-300 transition-colors">
+            <!-- Populated dynamically by JS -->
+          </select>
+          <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-indigo-500 text-[10px]">▼</span>
+        </div>
+
+        <!-- XP Pill -->
+        <div class="flex items-center gap-1 bg-amber-50 border-2 border-amber-200 px-2.5 py-1.5 rounded-xl font-display font-bold text-amber-600 text-xs sm:text-sm" title="Total Points (XP)">
+          <span>⭐</span>
+          <span id="header-xp">0</span>
+        </div>
+
+        <!-- Romaji Hint Toggle -->
+        <button id="btn-romaji" onclick="app.toggleRomaji()" class="bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-sky-700 font-display font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl transition-colors" title="Toggle English reading hints (Romaji)">
+          ABC: OFF
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound" onclick="app.toggleSound()" class="bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 text-slate-700 font-bold text-sm px-2.5 py-1.5 rounded-xl transition-colors" title="Toggle Sound Effects">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-3xl mx-auto px-3 sm:px-5 py-5 sm:py-7 pb-16">
+
+    <!-- ==================== VIEW 1: HOME / LESSON PATH ==================== -->
+    <section id="view-home" class="space-y-5">
+      <!-- Hero Welcome Card -->
+      <div class="bg-white rounded-3xl border-2 border-indigo-100 shadow-md p-5 sm:p-6 relative overflow-hidden">
+        <div class="flex items-start justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-block bg-indigo-100 text-indigo-700 font-display font-bold text-xs px-3 py-1 rounded-full">
+              ⚡ 3-Minute Dynamic Lessons
+            </span>
+            <h1 id="home-greeting" class="font-display font-bold text-2xl sm:text-3xl text-slate-800">
+              Welcome to Nihongo Quest!
+            </h1>
+            <p id="home-subtitle" class="text-sm sm:text-base text-slate-600 font-medium leading-relaxed">
+              Start Lesson 1 to check which words you already know!
+            </p>
+          </div>
+          <div class="text-5xl sm:text-6xl animate-float shrink-0 select-none">🦊</div>
+        </div>
+
+        <!-- Mastery Progress Bar / Stats -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-5">
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 text-center">
+            <div id="stat-familiar" class="font-display font-bold text-2xl text-emerald-600">0</div>
+            <div class="text-xs font-bold text-emerald-700">💪 Familiar</div>
+          </div>
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-center">
+            <div id="stat-learning" class="font-display font-bold text-2xl text-amber-600">0</div>
+            <div class="text-xs font-bold text-amber-700">🎯 Practicing</div>
+          </div>
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-center">
+            <div id="stat-new" class="font-display font-bold text-2xl text-sky-600">0</div>
+            <div class="text-xs font-bold text-sky-700">✨ New to Learn</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Study Dojo & Grammar/Reading Guide -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="app.openStudyModal('vocab')" class="btn-3d bg-white hover:bg-sky-50 text-sky-700 font-display font-bold py-3.5 px-4 rounded-2xl border-2 border-sky-200 border-b-4 shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base">
+          <span>📖</span> Word Dictionary
+        </button>
+        <button id="btn-secondary-study" onclick="app.openSecondaryStudy()" class="btn-3d bg-white hover:bg-purple-50 text-purple-700 font-display font-bold py-3.5 px-4 rounded-2xl border-2 border-purple-200 border-b-4 shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base">
+          <span>🧩</span> Grammar Guide
+        </button>
+      </div>
+
+      <!-- Duolingo-Style Lesson Path -->
+      <div class="bg-white rounded-3xl border-2 border-indigo-100 shadow-md p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display font-bold text-xl text-slate-800 flex items-center gap-2">
+            <span>🗺️</span> Your Lesson Path
+          </h2>
+          <button onclick="app.openResetModal()" class="text-xs font-bold text-slate-400 hover:text-rose-500 transition-colors">
+            Reset Progress
+          </button>
+        </div>
+
+        <div id="lesson-path-container" class="flex flex-col gap-3.5">
+          <!-- Lesson cards rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE LESSON ==================== -->
+    <section id="view-lesson" class="hidden space-y-4">
+      <!-- Top Lesson Status Bar -->
+      <div class="bg-white rounded-2xl border-2 border-indigo-100 p-3.5 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="app.confirmQuitLesson()" class="text-slate-400 hover:text-rose-500 font-bold text-sm px-2 py-1 rounded-lg hover:bg-rose-50 transition-colors">
+            ✕ Quit
+          </button>
+
+          <div id="lesson-title-bar" class="font-display font-bold text-sm sm:text-base text-indigo-700 text-center">
+            Lesson 1
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Timer -->
+            <div class="bg-slate-100 text-slate-600 font-display font-bold text-xs sm:text-sm px-2.5 py-1 rounded-xl flex items-center gap-1">
+              <span>⏱️</span>
+              <span id="lesson-timer">0:00</span>
+            </div>
+            <!-- Streak -->
+            <div id="lesson-streak-pill" class="bg-orange-50 border border-orange-200 text-orange-600 font-display font-bold text-xs sm:text-sm px-2.5 py-1 rounded-xl flex items-center gap-1">
+              <span>🔥</span>
+              <span id="lesson-streak">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="lesson-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="question-card" class="bg-white rounded-3xl border-2 border-indigo-100 shadow-md p-5 sm:p-7 space-y-5">
+        <!-- Badges Row -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span id="q-type-badge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-700">
+            Vocabulary
+          </span>
+          <span id="q-adaptive-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-700">
+            ✨ New Discovery
+          </span>
+        </div>
+
+        <!-- Instruction & Prompt -->
+        <div class="text-center space-y-2.5">
+          <p id="q-instruction" class="text-sm sm:text-base font-bold text-slate-500">
+            What does this word mean?
+          </p>
+
+          <div id="q-emoji" class="text-5xl sm:text-6xl select-none">🦊</div>
+
+          <div class="flex items-center justify-center gap-3 flex-wrap">
+            <h2 id="q-prompt-main" class="font-jp font-extrabold text-2xl sm:text-4xl text-slate-800 leading-snug">
+              先生
+            </h2>
+            <button id="btn-speak-prompt" onclick="app.speakCurrentPrompt()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-700 border-2 border-sky-300 border-b-4 w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0" title="Listen in Japanese">
+              🔊
+            </button>
+          </div>
+
+          <p id="q-prompt-sub" class="text-sm sm:text-base font-bold text-indigo-500">
+            せんせい (sensei)
+          </p>
+        </div>
+
+        <!-- Mode A: Multiple Choice Options -->
+        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <!-- Choice buttons injected here -->
+        </div>
+
+        <!-- Mode B: Sentence Builder -->
+        <div id="builder-area" class="hidden space-y-4 pt-2">
+          <!-- Answer Drop Zone -->
+          <div class="min-h-[68px] bg-indigo-50/70 border-2 border-dashed border-indigo-300 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2" id="builder-dropzone">
+            <span class="text-sm text-indigo-400 font-bold">Tap the Japanese tiles below in order!</span>
+          </div>
+
+          <!-- Tile Bank -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5" id="builder-bank">
+            <!-- Tiles injected here -->
+          </div>
+
+          <!-- Builder Controls -->
+          <div class="flex items-center justify-center gap-3 pt-1">
+            <button id="btn-builder-clear" onclick="app.clearBuilder()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-600 font-display font-bold px-4 py-2.5 rounded-xl border-2 border-slate-300 border-b-4 text-sm">
+              ↺ Clear
+            </button>
+            <button id="btn-builder-check" onclick="app.checkBuilderAnswer()" class="btn-3d bg-gradient-to-r from-indigo-500 to-purple-600 hover:brightness-105 text-white font-display font-bold px-7 py-2.5 rounded-xl border-2 border-indigo-700 border-b-4 text-sm sm:text-base">
+              Check Answer ✓
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-2 animate-pop">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div id="feedback-title" class="font-display font-bold text-lg flex items-center gap-2">
+                🎉 Awesome! +15 XP
+              </div>
+              <p id="feedback-explain" class="text-sm font-semibold leading-relaxed">
+                Explanation goes here.
+              </p>
+            </div>
+            <button id="btn-next-q" onclick="app.nextQuestion()" class="btn-3d shrink-0 bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-emerald-700 border-b-4 text-base">
+              Continue →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: LESSON SUMMARY ==================== -->
+    <section id="view-summary" class="hidden">
+      <div class="bg-white rounded-3xl border-2 border-amber-200 shadow-lg p-6 sm:p-8 text-center space-y-6 animate-pop">
+        <div class="text-6xl sm:text-7xl animate-float">🏆</div>
+        <div class="space-y-1">
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-slate-800">Lesson Complete!</h2>
+          <p id="summary-subtitle" class="text-slate-600 font-bold text-base">
+            Incredible work! You are a Japanese superstar!
+          </p>
+        </div>
+
+        <!-- Score Cards -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5">
+            <div id="summary-xp" class="font-display font-bold text-2xl sm:text-3xl text-amber-600">+150</div>
+            <div class="text-xs font-bold text-amber-700 mt-0.5">⭐ Points Earned</div>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5">
+            <div id="summary-accuracy" class="font-display font-bold text-2xl sm:text-3xl text-emerald-600">92%</div>
+            <div class="text-xs font-bold text-emerald-700 mt-0.5">🎯 Accuracy</div>
+          </div>
+          <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3.5">
+            <div id="summary-time" class="font-display font-bold text-2xl sm:text-3xl text-indigo-600">2:40</div>
+            <div class="text-xs font-bold text-indigo-700 mt-0.5">⏱️ Time</div>
+          </div>
+        </div>
+
+        <!-- Adaptive Breakdown Box -->
+        <div id="summary-adaptive-note" class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-left text-sm text-sky-900 leading-relaxed">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Next Actions -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+          <button onclick="app.startNextLesson()" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-105 text-white font-display font-bold px-7 py-3.5 rounded-2xl border-2 border-teal-700 border-b-4 text-base sm:text-lg">
+            🚀 Start Next Lesson
+          </button>
+          <button onclick="app.goHome()" class="btn-3d bg-white hover:bg-slate-50 text-slate-700 font-display font-bold px-6 py-3.5 rounded-2xl border-2 border-slate-300 border-b-4 text-base">
+            🗺️ Back to Map
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== STUDY DOJO MODAL (VOCAB / READING / GRAMMAR) ==================== -->
+  <div id="study-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl border-2 border-indigo-100 shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden animate-pop">
+      <!-- Modal Header -->
+      <div class="p-4 sm:p-5 bg-indigo-50 border-b-2 border-indigo-100 flex items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button id="tab-vocab" onclick="app.switchStudyTab('vocab')" class="px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-indigo-600 text-white">
+            📖 Vocabulary
+          </button>
+          <button id="tab-reading" onclick="app.switchStudyTab('reading')" class="hidden px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-emerald-600">
+            📜 Reading Story
+          </button>
+          <button id="tab-writing" onclick="app.switchStudyTab('writing')" class="hidden px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-amber-600">
+            ✏️ Writing Words
+          </button>
+          <button id="tab-grammar" onclick="app.switchStudyTab('grammar')" class="px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-purple-600">
+            🧩 Grammar Guide
+          </button>
+        </div>
+        <button onclick="app.closeStudyModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-100 text-slate-500 hover:text-rose-600 font-bold flex items-center justify-center shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div id="study-modal-body" class="p-4 sm:p-5 overflow-y-auto flex-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET CONFIRMATION MODAL (NO browser confirm()) ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-2 border-rose-200 shadow-2xl max-w-sm w-full p-6 text-center space-y-4 animate-pop">
+      <div class="text-4xl">🔄</div>
+      <h3 class="font-display font-bold text-xl text-slate-800">Reset All Progress?</h3>
+      <p class="text-sm text-slate-600 font-medium">
+        This will clear your XP, streaks, and lesson progress across all weeks so you can start fresh.
+      </p>
+      <div class="flex gap-3 justify-center pt-1">
+        <button onclick="app.closeResetModal()" class="btn-3d flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold py-2.5 rounded-xl border-2 border-slate-300 border-b-4">
+          Cancel
+        </button>
+        <button onclick="app.confirmReset()" class="btn-3d flex-1 bg-rose-500 hover:bg-rose-600 text-white font-display font-bold py-2.5 rounded-xl border-2 border-rose-700 border-b-4">
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. WEEK 1 (DEC 14) HOMEWORK DATA: KANJI & NA-ADJECTIVES
+       ========================================================================= */
+
+    const STORAGE_KEY = 'nihongo_quest_v2_state';
+
+    // 18 Vocabulary Words extracted directly from the Dec 14 Homework Pages
+    const VOCAB_DATA = [
+      // Page 1: Kanji Practice Words
+      { id: 'v_sensei', kanji: '先生', kana: 'せんせい', romaji: 'sensei', en: 'Teacher', emoji: '👩‍🏫', group: 'kanji', isKanji: true },
+      { id: 'v_eigo', kanji: '英語', kana: 'えいご', romaji: 'eigo', en: 'English (language)', emoji: '📚', group: 'kanji', isKanji: true },
+      { id: 'v_suki', kanji: '好き', kana: 'すき', romaji: 'suki', en: 'Like / Favorite', emoji: '❤️', group: 'kanji', isKanji: true },
+      { id: 'v_okaasan', kanji: 'お母さん', kana: 'おかあさん', romaji: 'okaasan', en: 'Mom / Mother', emoji: '👩', group: 'kanji', isKanji: true },
+      { id: 'v_otousan', kanji: 'お父さん', kana: 'おとうさん', romaji: 'otousan', en: 'Dad / Father', emoji: '👨', group: 'kanji', isKanji: true },
+
+      // Pages 2 & 3: Core Na-Adjectives
+      { id: 'v_shizuka', kanji: 'しずか', kana: 'しずか', romaji: 'shizuka', en: 'Quiet', emoji: '🤫', group: 'adj', isKanji: false },
+      { id: 'v_kirei', kanji: 'きれい', kana: 'きれい', romaji: 'kirei', en: 'Pretty / Clean', emoji: '✨', group: 'adj', isKanji: false },
+      { id: 'v_kirai', kanji: 'きらい', kana: 'きらい', romaji: 'kirai', en: 'Dislike / Hate', emoji: '🙅', group: 'adj', isKanji: false },
+      { id: 'v_jouzu', kanji: 'じょうず', kana: 'じょうず', romaji: 'jouzu', en: 'Good at / Skillful', emoji: '🌟', group: 'adj', isKanji: false },
+
+      // Page 3: Sentence & Katakana Vocabulary
+      { id: 'v_daisuki', kanji: '大好き', kana: 'だいすき', romaji: 'daisuki', en: 'Love / Really like', emoji: '💖', group: 'extra', isKanji: true },
+      { id: 'v_nihon', kanji: 'にほん', kana: 'にほん', romaji: 'nihon', en: 'Japan', emoji: '🇯🇵', group: 'extra', isKanji: false },
+      { id: 'v_koohii', kanji: 'コーヒー', kana: 'こーひー', romaji: 'koohii', en: 'Coffee', emoji: '☕', group: 'extra', isKanji: false },
+      { id: 'v_keeki', kanji: 'ケーキ', kana: 'けーき', romaji: 'keeki', en: 'Cake', emoji: '🍰', group: 'extra', isKanji: false },
+      { id: 'v_mizuumi', kanji: 'みずうみ', kana: 'みずうみ', romaji: 'mizuumi', en: 'Lake', emoji: '🏞️', group: 'extra', isKanji: false },
+      { id: 'v_basuke', kanji: 'バスケットボール', kana: 'ばすけっとぼーる', romaji: 'basukettobooru', en: 'Basketball', emoji: '🏀', group: 'extra', isKanji: false },
+      { id: 'v_rika', kanji: 'りか', kana: 'りか', romaji: 'rika', en: 'Science', emoji: '🔬', group: 'extra', isKanji: false },
+      { id: 'v_sansuu', kanji: 'さんすう', kana: 'さんすう', romaji: 'sansuu', en: 'Math', emoji: '🧮', group: 'extra', isKanji: false },
+      { id: 'v_kurasu', kanji: 'クラス', kana: 'くらす', romaji: 'kurasu', en: 'Class', emoji: '🏫', group: 'extra', isKanji: false }
+    ];
+
+    // Core 5 Na-Adjectives for Conjugation Drills
+    const NA_ADJECTIVES = [
+      { key: 'shizuka', jp: 'しずか', shortJp: 'しずか', romaji: 'shizuka', en: 'quiet', emoji: '🤫' },
+      { key: 'kirei', jp: 'きれい', shortJp: 'きれい', romaji: 'kirei', en: 'pretty/clean', emoji: '✨' },
+      { key: 'suki', jp: '好き (すき)', shortJp: 'すき', romaji: 'suki', en: 'liked', emoji: '❤️' },
+      { key: 'kirai', jp: 'きらい', shortJp: 'きらい', romaji: 'kirai', en: 'disliked', emoji: '🙅' },
+      { key: 'jouzu', jp: 'じょうず', shortJp: 'じょうず', romaji: 'jouzu', en: 'good at it', emoji: '🌟' }
+    ];
+
+    // Exact 4 Conjugation Forms from the Homework Chart
+    const CONJUGATION_FORMS = [
+      {
+        key: 'present',
+        jpLabel: '現在形 (Present)',
+        enLabel: 'Present (is)',
+        endingJp: 'です',
+        endingRomaji: 'desu',
+        enTemplate: (adj) => `is ${adj.en}`,
+        tip: 'Present positive ends with です (desu).'
+      },
+      {
+        key: 'past',
+        jpLabel: '過去形 (Past Tense)',
+        enLabel: 'Past Tense (was)',
+        endingJp: 'でした',
+        endingRomaji: 'deshita',
+        enTemplate: (adj) => `was ${adj.en}`,
+        tip: 'Past tense changes です to でした (deshita)!'
+      },
+      {
+        key: 'negative',
+        jpLabel: '否定形 (Negative)',
+        enLabel: 'Negative (is NOT)',
+        endingJp: 'ではないです',
+        endingRomaji: 'dewa nai desu',
+        enTemplate: (adj) => `is NOT ${adj.en}`,
+        tip: 'Negative changes です to ではないです (dewa nai desu)!'
+      },
+      {
+        key: 'past_neg',
+        jpLabel: '過去の否定形 (Past-Negative)',
+        enLabel: 'Past-Negative (was NOT)',
+        endingJp: 'ではなかったです',
+        endingRomaji: 'dewa nakatta desu',
+        enTemplate: (adj) => `was NOT ${adj.en}`,
+        tip: 'Past-negative changes です to ではなかったです (dewa nakatta desu)!'
+      }
+    ];
+
+    // Generate all 15 Grammar Conjugation Items (past, negative, past_neg for 5 adjectives)
+    const GRAMMAR_ITEMS = [];
+    NA_ADJECTIVES.forEach(adj => {
+      CONJUGATION_FORMS.filter(f => f.key !== 'present').forEach(form => {
+        GRAMMAR_ITEMS.push({
+          id: `g_${adj.key}_${form.key}`,
+          adj,
+          form
+        });
+      });
+    });
+
+    // Sentence Building Challenges modeled on Page 3
+    const SENTENCE_CHALLENGES = [
+      {
+        id: 's_class_quiet',
+        en: 'The class was quiet. (Past)',
+        hint: 'クラス = class, しずか = quiet, でした = was',
+        tokens: ['クラスは', 'しずか', 'でした'],
+        distractors: ['ではないです', 'ケーキは'],
+        speech: 'くらすはしずかでした',
+        romaji: 'Kurasu wa shizuka deshita.'
+      },
+      {
+        id: 's_lake_not_clean',
+        en: 'The lake was NOT clean. (Past-Negative)',
+        hint: 'みずうみ = lake, きれい = clean/pretty, ではなかったです = was not',
+        tokens: ['みずうみは', 'きれい', 'ではなかったです'],
+        distractors: ['でした', 'です'],
+        speech: 'みずうみはきれいではなかったです',
+        romaji: 'Mizuumi wa kirei dewa nakatta desu.'
+      },
+      {
+        id: 's_cake_not_like',
+        en: 'I do NOT like cake. (Negative)',
+        hint: 'ケーキ = cake, すき = like, ではないです = is not',
+        tokens: ['ケーキは', 'すき', 'ではないです'],
+        distractors: ['でした', 'じょうず'],
+        speech: 'けーきはすきではないです',
+        romaji: 'Keeki wa suki dewa nai desu.'
+      },
+      {
+        id: 's_basuke_good',
+        en: 'Was good at basketball. (Past)',
+        hint: 'バスケットボール = basketball, じょうず = good at, でした = was',
+        tokens: ['バスケットボールが', 'じょうず', 'でした'],
+        distractors: ['ではないです', 'きらい'],
+        speech: 'ばすけっとぼーるがじょうずでした',
+        romaji: 'Basukettobooru ga jouzu deshita.'
+      },
+      {
+        id: 's_sensei_coffee',
+        en: 'Teacher really likes Japanese coffee.',
+        hint: '先生 = teacher, にほんの = Japanese, コーヒー = coffee, 大好き = really like',
+        tokens: ['先生は', 'にほんの', 'コーヒーが', '大好きです'],
+        distractors: ['ケーキが', 'きらいです'],
+        speech: 'せんせいはにほんのこーひーがだいすきです',
+        romaji: 'Sensei wa nihon no koohii ga daisuki desu.'
+      },
+      {
+        id: 's_mom_math',
+        en: 'Mom is good at math.',
+        hint: 'お母さん = Mom, さんすう = math, じょうず = good at',
+        tokens: ['お母さんは', 'さんすうが', 'じょうず', 'です'],
+        distractors: ['お父さんは', 'でした'],
+        speech: 'おかあさんはさんすうがじょうずです',
+        romaji: 'Okaasan wa sansuu ga jouzu desu.'
+      },
+      {
+        id: 's_dad_science',
+        en: 'Dad likes science.',
+        hint: 'お父さん = Dad, りか = science, 好き = like',
+        tokens: ['お父さんは', 'りかが', '好き', 'です'],
+        distractors: ['きらい', '英語が'],
+        speech: 'おとうさんはりかがすきです',
+        romaji: 'Otousan wa rika ga suki desu.'
+      }
+    ];
+
+    const LESSON_NODES = [
+      {
+        num: 1,
+        title: 'Lesson 1: Word Discovery',
+        subtitle: 'Vocabulary Check • See which words you already know!',
+        icon: '🌱',
+        color: 'from-emerald-400 to-teal-500',
+        border: 'border-teal-700',
+        mode: 'vocab_discovery'
+      },
+      {
+        num: 2,
+        title: 'Lesson 2: Past & Negative Power',
+        subtitle: '30% New/Review + 70% Familiar • Introduces でした & ではないです!',
+        icon: '⚡',
+        color: 'from-sky-400 to-indigo-500',
+        border: 'border-indigo-700',
+        mode: 'adaptive_grammar_1'
+      },
+      {
+        num: 3,
+        title: 'Lesson 3: Sentence Builder Dojo',
+        subtitle: '30% New/Review + 70% Familiar • Build real homework sentences!',
+        icon: '🧩',
+        color: 'from-purple-400 to-fuchsia-500',
+        border: 'border-fuchsia-700',
+        mode: 'adaptive_grammar_2'
+      },
+      {
+        num: 4,
+        title: 'Lesson 4: Master Mix',
+        subtitle: '30% New/Review + 70% Familiar • All Kanji, Adjectives & Past-Negative!',
+        icon: '🐉',
+        color: 'from-amber-400 to-orange-500',
+        border: 'border-orange-700',
+        mode: 'adaptive_master'
+      }
+    ];
+
+    /* =========================================================================
+       1B. WEEK 2 (DEC 16) READING HOMEWORK DATA: お正月 (JAPANESE NEW YEAR)
+       ========================================================================= */
+
+    // Key Vocabulary from the Reading Passage & Comprehension Questions
+    const WEEK2_VOCAB = [
+      // Core Glossary Words (ことば)
+      { id: 'w2_shougatsu', kanji: 'お正月', kana: 'おしょうがつ', romaji: 'oshougatsu', en: 'Japanese New Year', emoji: '🎍', group: 'core', isKanji: true },
+      { id: 'w2_shinnen', kanji: '新年', kana: 'しんねん', romaji: 'shinnen', en: 'New Year', emoji: '🌅', group: 'core', isKanji: true },
+      { id: 'w2_shinseki', kanji: 'しんせき', kana: 'しんせき', romaji: 'shinseki', en: 'Relative', emoji: '👨‍👩‍👧‍👦', group: 'core', isKanji: false },
+      { id: 'w2_dentouteki', kanji: '伝統的', kana: 'でんとうてき', romaji: 'dentouteki', en: 'Traditional', emoji: '🏮', group: 'core', isKanji: true },
+      { id: 'w2_ryouri', kanji: '料理', kana: 'りょうり', romaji: 'ryouri', en: 'Food / Cuisine', emoji: '🍱', group: 'core', isKanji: true },
+      { id: 'w2_take', kanji: '竹', kana: 'たけ', romaji: 'take', en: 'Bamboo', emoji: '🎋', group: 'core', isKanji: true },
+      { id: 'w2_kazari', kanji: 'かざり', kana: 'かざり', romaji: 'kazari', en: 'Decoration', emoji: '🎀', group: 'core', isKanji: false },
+      { id: 'w2_kenkou', kanji: '健康', kana: 'けんこう', romaji: 'kenkou', en: 'Healthy / Health', emoji: '💪', group: 'core', isKanji: true },
+      { id: 'w2_imi', kanji: '意味', kana: 'いみ', romaji: 'imi', en: 'Meaning', emoji: '💭', group: 'core', isKanji: true },
+      { id: 'w2_jinja', kanji: '神社', kana: 'じんじゃ', romaji: 'jinja', en: 'Shrine', emoji: '⛩️', group: 'core', isKanji: true },
+      { id: 'w2_houfu', kanji: 'ほうふ', kana: 'ほうふ', romaji: 'houfu', en: "New Year's Resolution", emoji: '🎯', group: 'core', isKanji: false },
+      { id: 'w2_hatsumoude', kanji: '初詣', kana: 'はつもうで', romaji: 'hatsumoude', en: 'First shrine visit of the year', emoji: '🙏', group: 'core', isKanji: true },
+
+      // Essential Passage & Question Words
+      { id: 'w2_mikkakan', kanji: '三日間', kana: 'みっかかん', romaji: 'mikkakan', en: 'Three days (period)', emoji: '📅', group: 'passage', isKanji: true },
+      { id: 'w2_oiwai', kanji: 'おいわいする', kana: 'おいわいする', romaji: 'oiwai suru', en: 'To celebrate', emoji: '🎉', group: 'passage', isKanji: false },
+      { id: 'w2_kazoku', kanji: '家族', kana: 'かぞく', romaji: 'kazoku', en: 'Family', emoji: '🏠', group: 'passage', isKanji: true },
+      { id: 'w2_osechi', kanji: 'おせち料理', kana: 'おせちりょうり', romaji: 'osechi ryouri', en: 'Osechi (New Year food)', emoji: '🍱', group: 'passage', isKanji: true },
+      { id: 'w2_omochi', kanji: 'おもち', kana: 'おもち', romaji: 'omochi', en: 'Mochi (rice cake)', emoji: '🍡', group: 'passage', isKanji: false },
+      { id: 'w2_ie_no_soto', kanji: '家の外', kana: 'いえのそと', romaji: 'ie no soto', en: 'Outside the house', emoji: '🏡', group: 'passage', isKanji: true },
+      { id: 'w2_kadomatsu', kanji: '門松', kana: 'かどまつ', romaji: 'kadomatsu', en: 'Kadomatsu (bamboo decoration)', emoji: '🎍', group: 'passage', isKanji: true },
+      { id: 'w2_okimasu', kanji: 'おきます', kana: 'おきます', romaji: 'okimasu', en: 'To put / place', emoji: '📦', group: 'passage', isKanji: false },
+      { id: 'w2_massugu', kanji: 'まっすぐ', kana: 'まっすぐ', romaji: 'massugu', en: 'Straight', emoji: '⬆️', group: 'passage', isKanji: false },
+      { id: 'w2_tsuyoi', kanji: 'つよい', kana: 'つよい', romaji: 'tsuyoi', en: 'Strong', emoji: '🦁', group: 'passage', isKanji: false },
+      { id: 'w2_kotoshi', kanji: '今年', kana: 'ことし', romaji: 'kotoshi', en: 'This year', emoji: '🗓️', group: 'passage', isKanji: true },
+      { id: 'w2_fuyuyasumi', kanji: '冬休み', kana: 'ふゆやすみ', romaji: 'fuyuyasumi', en: 'Winter break', emoji: '❄️', group: 'question', isKanji: true },
+      { id: 'w2_oshiete', kanji: 'おしえてください', kana: 'おしえてください', romaji: 'oshiete kudasai', en: 'Please tell me', emoji: '🗣️', group: 'question', isKanji: false }
+    ];
+
+    // Reading Comprehension Questions (Directly aligned with Worksheet Questions 1–6!)
+    const WEEK2_READING_QS = [
+      {
+        id: 'w2_rq_dates',
+        emoji: '📅',
+        instruction: 'Reading Check (Worksheet #1): Answer based on the story!',
+        promptMain: 'お正月は、何日から何日までですか。',
+        promptSub: 'From what day to what day is Oshougatsu (Japanese New Year)?',
+        speechText: 'おしょうがつはなんにちからなんにちまでですか',
+        options: [
+          { label: '一月一日から三日まで', sub: 'Jan 1 to Jan 3 (ichigatsu tsuitachi kara mikka made)', isCorrect: true },
+          { label: '十二月一日から三日まで', sub: 'Dec 1 to Dec 3', isCorrect: false },
+          { label: '一月十日から十五日まで', sub: 'Jan 10 to Jan 15', isCorrect: false },
+          { label: '一月一日だけ', sub: 'Only Jan 1', isCorrect: false }
+        ],
+        explain: 'The story says: 一月一日から三日までを、お正月と言います (January 1st to 3rd is called Oshougatsu)!'
+      },
+      {
+        id: 'w2_rq_food',
+        emoji: '🍱',
+        instruction: 'Reading Check (Worksheet #2): What traditional food do people eat?',
+        promptMain: '3日間にどんな伝統的な料理を食べますか。',
+        promptSub: 'What traditional food do people eat during the 3 days?',
+        speechText: 'みっかかんにどんなでんとうてきなりょうりをたべますか',
+        options: [
+          { label: 'おせち料理 と おもち', sub: 'Osechi food & mochi', isCorrect: true },
+          { label: 'ケーキ と コーヒー', sub: 'Cake & coffee', isCorrect: false },
+          { label: '竹 と かざり', sub: 'Bamboo & decorations', isCorrect: false },
+          { label: 'ラーメン と すし', sub: 'Ramen & sushi', isCorrect: false }
+        ],
+        explain: 'The story says people eat 伝統的な料理のおせち料理 (traditional Osechi food) and おもち (mochi)!'
+      },
+      {
+        id: 'w2_rq_kadomatsu',
+        emoji: '🎍',
+        instruction: 'Reading Check (Worksheet #3): What goes outside the house?',
+        promptMain: '家の外には、何をおきますか。',
+        promptSub: 'What do people put outside the house?',
+        speechText: 'いえのそとにはなにをおきますか',
+        options: [
+          { label: '門松 (竹でできたかざり)', sub: 'Kadomatsu (bamboo decoration)', isCorrect: true },
+          { label: 'おせち料理', sub: 'Osechi food', isCorrect: false },
+          { label: '神社', sub: 'A shrine', isCorrect: false },
+          { label: '冬休み', sub: 'Winter break', isCorrect: false }
+        ],
+        explain: 'The story says: 家の外には、門松という、竹でできた、かざりをおきます (They put a bamboo decoration called Kadomatsu outside the house).'
+      },
+      {
+        id: 'w2_rq_bamboo_why',
+        emoji: '🎋',
+        instruction: 'Reading Check: Why is bamboo (竹) used for Kadomatsu?',
+        promptMain: 'どうして竹をつかいますか。',
+        promptSub: 'Why do people use bamboo?',
+        speechText: 'どうしてたけをつかいますか',
+        options: [
+          { label: 'まっすぐで、つよいから', sub: 'Because it is straight and strong (keeps bad luck away & brings health)', isCorrect: true },
+          { label: 'おいしいから', sub: 'Because it is delicious', isCorrect: false },
+          { label: 'しずかだから', sub: 'Because it is quiet', isCorrect: false },
+          { label: '冬休みだから', sub: 'Because it is winter break', isCorrect: false }
+        ],
+        explain: 'Bamboo is まっすぐ (straight) and つよい (strong), symbolizing no bad luck and good 健康 (health)!'
+      },
+      {
+        id: 'w2_rq_shrine',
+        emoji: '⛩️',
+        instruction: 'Reading Check (Worksheet #4): What happens at the shrine?',
+        promptMain: 'お正月に神社に行って何をしますか。',
+        promptSub: "What do people do when they go to the shrine on New Year's?",
+        speechText: 'おしょうがつにじんじゃにいってなにをしますか',
+        options: [
+          { label: '今年一年の「ほうふ」をおねがいします', sub: "Wish/pray for their New Year's resolution", isCorrect: true },
+          { label: '門松をおきます', sub: 'Put out Kadomatsu', isCorrect: false },
+          { label: 'おもちをつくります', sub: 'Make mochi', isCorrect: false },
+          { label: 'バスケットボールをします', sub: 'Play basketball', isCorrect: false }
+        ],
+        explain: 'At the shrine, people wish for 今年一年の「ほうふ」 (their resolution for the year) — this is called 初詣 (hatsumoude)!'
+      },
+      {
+        id: 'w2_rq_hatsumoude',
+        emoji: '🙏',
+        instruction: 'Reading Check: What is the name of this New Year tradition?',
+        promptMain: 'お正月に神社に行くことを何と言いますか。',
+        promptSub: 'What is going to the shrine for the first time in the New Year called?',
+        speechText: 'おしょうがつにじんじゃにいくことをなんといいますか',
+        options: [
+          { label: '初詣 (はつもうで)', sub: 'Hatsumoude', isCorrect: true },
+          { label: '門松 (かどまつ)', sub: 'Kadomatsu', isCorrect: false },
+          { label: 'おせち料理', sub: 'Osechi food', isCorrect: false },
+          { label: '三日間 (みっかかん)', sub: 'Three days', isCorrect: false }
+        ],
+        explain: 'Going to a shrine for the first time in the New Year is called 初詣 (はつもうで / hatsumoude)!'
+      },
+      {
+        id: 'w2_rq_q5_meaning',
+        emoji: '🎯',
+        instruction: 'Question Helper (Worksheet #5): What is this homework question asking you?',
+        promptMain: 'あなたの今年の「ほうふ」は何ですか。',
+        promptSub: 'Anata no kotoshi no "houfu" wa nan desu ka.',
+        speechText: 'あなたのことしのほうふはなんですか',
+        options: [
+          { label: 'What is your resolution for this year?', sub: '今年 = this year, ほうふ = resolution', isCorrect: true },
+          { label: 'Where is the shrine this year?', sub: '神社 = shrine', isCorrect: false },
+          { label: 'What food did you eat this year?', sub: '料理 = food', isCorrect: false },
+          { label: 'How many relatives do you have?', sub: 'しんせき = relative', isCorrect: false }
+        ],
+        explain: "今年 (kotoshi) = this year, and ほうふ (houfu) = resolution. It is asking for your New Year's resolution!"
+      },
+      {
+        id: 'w2_rq_q6_meaning',
+        emoji: '❄️',
+        instruction: 'Question Helper (Worksheet #6): What is this homework question asking you?',
+        promptMain: '冬休みに何をしますか。おしえてください。',
+        promptSub: 'Fuyuyasumi ni nani o shimasu ka. Oshiete kudasai.',
+        speechText: 'ふゆやすみになにをしますかおしえてください',
+        options: [
+          { label: 'What will you do during winter break? Please tell me.', sub: '冬休み = winter break, おしえてください = please tell me', isCorrect: true },
+          { label: 'When does winter break end?', sub: '何日まで = until what day', isCorrect: false },
+          { label: 'Do you like winter break?', sub: '好き = like', isCorrect: false },
+          { label: 'Who is in your family?', sub: '家族 = family', isCorrect: false }
+        ],
+        explain: '冬休み (fuyuyasumi) = winter break, 何をしますか = what will you do, おしえてください = please tell me!'
+      }
+    ];
+
+    // Week 2 Sentence Builders (Help students practice writing answers to Worksheet #1–#4!)
+    const WEEK2_SENTENCES = [
+      {
+        id: 'w2_s_kadomatsu',
+        en: 'Put Kadomatsu outside the house.',
+        hint: '家の外には = outside the house, おきます = put/place',
+        tokens: ['家の外には', '門松を', 'おきます'],
+        distractors: ['神社を', '食べます'],
+        speech: 'いえのそとにはかどまつをおきます',
+        romaji: 'Ie no soto ni wa kadomatsu o okimasu.'
+      },
+      {
+        id: 'w2_s_osechi',
+        en: 'Eat traditional Osechi food.',
+        hint: '伝統的な = traditional, 料理 = food',
+        tokens: ['伝統的な', 'おせち料理を', '食べます'],
+        distractors: ['おきます', '竹を'],
+        speech: 'でんとうてきなおせちりょうりをたべます',
+        romaji: 'Dentouteki na osechi ryouri o tabemasu.'
+      },
+      {
+        id: 'w2_s_shrine',
+        en: 'Go to the shrine and wish for a resolution.',
+        hint: '神社に行って = go to shrine, ほうふ = resolution',
+        tokens: ['神社に行って', 'ほうふを', 'おねがいします'],
+        distractors: ['門松を', '食べます'],
+        speech: 'じんじゃにいってほうふをおねがいします',
+        romaji: 'Jinja ni itte houfu o onegai shimasu.'
+      },
+      {
+        id: 'w2_s_family',
+        en: 'Celebrate New Year with family and relatives.',
+        hint: '家族 = family, しんせき = relatives, 新年 = New Year',
+        tokens: ['家族や', 'しんせきと', '新年を', 'おいわいします'],
+        distractors: ['冬休みを', 'おきます'],
+        speech: 'かぞくやしんせきとしんねんをおいわいします',
+        romaji: 'Kazoku ya shinseki to shinnen o oiwai shimasu.'
+      }
+    ];
+
+    // Interactive Reading Passage for the Study Dojo
+    const WEEK2_PASSAGE = [
+      {
+        jp: '今日は、日本の「お正月（しょうがつ）」についてのお話しです。',
+        en: 'Today is a story about Japan\'s "Oshougatsu" (New Year).',
+        speech: 'きょうはにほんのおしょうがつについてのおはなしです'
+      },
+      {
+        jp: '日本では、一月一日から三日までを、お正月と言います。この三日間（みっかかん）に、新年（しんねん）をおいわいするイベントをたくさんします。',
+        en: 'In Japan, January 1st to 3rd is called Oshougatsu. During these three days, people do many events to celebrate the New Year.',
+        speech: 'にほんではいちがつついたちからみっかまでをおしょうがつといいます。このみっかかんにしんねんをおいわいするいべんとをたくさんします。'
+      },
+      {
+        jp: '家族（かぞく）やしんせきと日本の伝統的（でんとうてき）な料理（りょうり）のおせち料理を食べたり、おもちを食べたりします。',
+        en: 'With family and relatives, people eat traditional Japanese Osechi food and eat mochi.',
+        speech: 'かぞくやしんせきとにほんのでんとうてきなりょうりのおせちりょうりをたべたりおもちをたべたりします。'
+      },
+      {
+        jp: '家（いえ）の外（そと）には、門松（かどまつ）という、竹（たけ）でできた、かざりをおきます。',
+        en: 'Outside the house, people place a decoration made of bamboo called Kadomatsu.',
+        speech: 'いえのそとにはかどまつというたけでできたかざりをおきます。'
+      },
+      {
+        jp: 'どうしてかというと、竹は、まっすぐで、つよいので、バットラックがこない、そして健康（けんこう）であるようにという意味（いみ）があります。',
+        en: 'The reason is that bamboo is straight and strong, so it carries the meaning that bad luck will not come and that everyone will be healthy.',
+        speech: 'どうしてかというと、たけはまっすぐでつよいので、ばっとらっくがこない、そしてけんこうであるようにといういみがあります。'
+      },
+      {
+        jp: 'また、お正月には、神社（じんじゃ）に行って、今年（ことし）一年の「ほうふ」をおねがいします。これを、初詣（はつもうで）に行くといいます。',
+        en: "Also, on New Year's, people go to a shrine and wish for their resolution for the year. This is called going to Hatsumoude.",
+        speech: 'またおしょうがつにはじんじゃにいってことしいちねんのほうふをおねがいします。これをはつもうでにいくといいます。'
+      }
+    ];
+
+    // Optional Writing Word Bank (Individual building-block words for Q5 & Q6 — no copy-paste sentences!)
+    const WEEK2_WRITING_VOCAB = [
+      // Topic: New Year's Resolutions (Worksheet #5: ほうふ)
+      { id: 'w2_wr_benkyou', kanji: 'べんきょう', kana: 'べんきょう', romaji: 'benkyou', en: 'Studying / Learning', emoji: '📚', topic: 'resolution', pos: 'Noun', isKanji: false },
+      { id: 'w2_wr_atarashii', kanji: 'あたらしい', kana: 'あたらしい', romaji: 'atarashii', en: 'New', emoji: '✨', topic: 'resolution', pos: 'Adjective', isKanji: false },
+      { id: 'w2_wr_shumi', kanji: 'しゅみ', kana: 'しゅみ', romaji: 'shumi', en: 'Hobby', emoji: '🎨', topic: 'resolution', pos: 'Noun', isKanji: false },
+      { id: 'w2_wr_yasashii', kanji: 'やさしい', kana: 'やさしい', romaji: 'yasashii', en: 'Kind / Gentle', emoji: '💛', topic: 'resolution', pos: 'Adjective', isKanji: false },
+      { id: 'w2_wr_ganbaru', kanji: 'がんばる', kana: 'がんばる', romaji: 'ganbaru', en: 'To try hard / Do my best', emoji: '💪', topic: 'resolution', pos: 'Verb', isKanji: false },
+      { id: 'w2_wr_renshuu', kanji: 'れんしゅう', kana: 'れんしゅう', romaji: 'renshuu', en: 'Practice', emoji: '⚽', topic: 'resolution', pos: 'Noun', isKanji: false },
+      { id: 'w2_wr_yomu', kanji: 'よむ', kana: 'よむ', romaji: 'yomu', en: 'To read', emoji: '📖', topic: 'resolution', pos: 'Verb', isKanji: false },
+      { id: 'w2_wr_supootsu', kanji: 'スポーツ', kana: 'すぽーつ', romaji: 'supootsu', en: 'Sports', emoji: '🏃', topic: 'resolution', pos: 'Noun', isKanji: false },
+      { id: 'w2_wr_tomodachi', kanji: 'ともだち', kana: 'ともだち', romaji: 'tomodachi', en: 'Friend', emoji: '🤝', topic: 'resolution', pos: 'Noun', isKanji: false },
+      { id: 'w2_wr_tetsudau', kanji: 'てつだう', kana: 'てつだう', romaji: 'tetsudau', en: 'To help', emoji: '🧹', topic: 'resolution', pos: 'Verb', isKanji: false },
+
+      // Topic: Winter Break Activities (Worksheet #6: 冬休み)
+      { id: 'w2_wr_asobu', kanji: 'あそぶ', kana: 'あそぶ', romaji: 'asobu', en: 'To play / hang out', emoji: '🎮', topic: 'winter_break', pos: 'Verb', isKanji: false },
+      { id: 'w2_wr_ryokou', kanji: 'りょこう', kana: 'りょこう', romaji: 'ryokou', en: 'Travel / Trip', emoji: '✈️', topic: 'winter_break', pos: 'Noun', isKanji: false },
+      { id: 'w2_wr_yasumu', kanji: 'やすむ', kana: 'やすむ', romaji: 'yasumu', en: 'To rest / relax', emoji: '🛋️', topic: 'winter_break', pos: 'Verb', isKanji: false },
+      { id: 'w2_wr_yuki', kanji: 'ゆき', kana: 'ゆき', romaji: 'yuki', en: 'Snow', emoji: '⛄', topic: 'winter_break', pos: 'Noun', isKanji: false },
+      { id: 'w2_wr_au', kanji: 'あう', kana: 'あう', romaji: 'au', en: 'To meet / see someone', emoji: '👋', topic: 'winter_break', pos: 'Verb', isKanji: false },
+      { id: 'w2_wr_eiga', kanji: 'えいが', kana: 'えいが', romaji: 'eiga', en: 'Movie', emoji: '🎬', topic: 'winter_break', pos: 'Noun', isKanji: false },
+      { id: 'w2_wr_geemu', kanji: 'ゲーム', kana: 'げーむ', romaji: 'geemu', en: 'Game / Video game', emoji: '🕹️', topic: 'winter_break', pos: 'Noun', isKanji: false },
+      { id: 'w2_wr_tsukuru', kanji: 'つくる', kana: 'つくる', romaji: 'tsukuru', en: 'To make / cook', emoji: '🍳', topic: 'winter_break', pos: 'Verb', isKanji: false }
+    ];
+
+    const WEEK2_LESSONS = [
+      {
+        num: 1,
+        title: 'Lesson 1: New Year Word Discovery',
+        subtitle: 'Vocabulary Check • See which reading words you already know!',
+        icon: '🎍',
+        color: 'from-rose-400 to-red-500',
+        border: 'border-red-700',
+        mode: 'vocab_discovery'
+      },
+      {
+        num: 2,
+        title: 'Lesson 2: Story & Questions Check',
+        subtitle: '30% New/Review (incl. past misses) + 70% Familiar • Reading Qs!',
+        icon: '⛩️',
+        color: 'from-amber-400 to-orange-500',
+        border: 'border-orange-700',
+        mode: 'reading_adaptive_1'
+      },
+      {
+        num: 3,
+        title: 'Lesson 3: Answer Builder Dojo',
+        subtitle: '30% New/Review + 70% Familiar • Build answers for your worksheet!',
+        icon: '🍱',
+        color: 'from-emerald-400 to-teal-500',
+        border: 'border-teal-700',
+        mode: 'reading_adaptive_2'
+      },
+      {
+        num: 4,
+        title: 'Lesson 4: Oshougatsu Master Mix',
+        subtitle: '30% New/Review + 70% Familiar • Full Story, Vocab & Past Review!',
+        icon: '🐉',
+        color: 'from-indigo-400 to-purple-600',
+        border: 'border-purple-800',
+        mode: 'reading_master'
+      }
+    ];
+
+    // Unified Multi-Week Sections Registry (Ordered oldest -> newest; app opens to latest!)
+    const SECTIONS = [
+      {
+        id: 'dec_14_2026',
+        dateLabel: 'Dec 14',
+        title: 'Dec 14 • Adjectives & Kanji',
+        subtitle: '5th Grade • Kanji & Na-Adjectives',
+        type: 'grammar',
+        vocab: VOCAB_DATA,
+        grammar: GRAMMAR_ITEMS,
+        readingQs: [],
+        sentences: SENTENCE_CHALLENGES,
+        passage: null,
+        writingVocab: [],
+        lessons: LESSON_NODES
+      },
+      {
+        id: 'dec_16_2026',
+        dateLabel: 'Dec 16',
+        title: 'Dec 16 • New Year Reading',
+        subtitle: '5th Grade • お正月 Reading & Qs',
+        type: 'reading',
+        vocab: WEEK2_VOCAB,
+        grammar: [],
+        readingQs: WEEK2_READING_QS,
+        sentences: WEEK2_SENTENCES,
+        passage: WEEK2_PASSAGE,
+        writingVocab: WEEK2_WRITING_VOCAB,
+        lessons: WEEK2_LESSONS
+      }
+    ];
+
+    /* =========================================================================
+       2. SOUND EFFECTS (TONE.JS) & JAPANESE SPEECH SYNTHESIS
+       ========================================================================= */
+
+    const SoundFX = {
+      enabled: true,
+      synth: null,
+
+      ensureReady() {
+        if (!this.enabled || typeof Tone === 'undefined') return false;
+        try {
+          if (Tone.context.state !== 'running') {
+            Tone.start();
+          }
+          if (!this.synth) {
+            this.synth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.3 }
+            }).toDestination();
+            this.synth.volume.value = -8;
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      },
+
+      playClick() {
+        if (!this.ensureReady()) return;
+        this.synth.triggerAttackRelease('C5', '32n');
+      },
+
+      playCorrect() {
+        if (!this.ensureReady()) return;
+        const now = Tone.now();
+        this.synth.triggerAttackRelease('C5', '16n', now);
+        this.synth.triggerAttackRelease('E5', '16n', now + 0.08);
+        this.synth.triggerAttackRelease('G5', '8n', now + 0.16);
+      },
+
+      playWrong() {
+        if (!this.ensureReady()) return;
+        const now = Tone.now();
+        this.synth.triggerAttackRelease('E3', '16n', now);
+        this.synth.triggerAttackRelease('C3', '8n', now + 0.12);
+      },
+
+      playStreak() {
+        if (!this.ensureReady()) return;
+        const now = Tone.now();
+        ['C5', 'E5', 'G5', 'C6'].forEach((note, i) => {
+          this.synth.triggerAttackRelease(note, '16n', now + i * 0.07);
+        });
+      },
+
+      playLessonComplete() {
+        if (!this.ensureReady()) return;
+        const now = Tone.now();
+        const notes = ['C5', 'E5', 'G5', 'C6', 'G5', 'C6'];
+        const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+        notes.forEach((n, i) => {
+          this.synth.triggerAttackRelease(n, i === 5 ? '4n' : '16n', now + times[i]);
+        });
+      },
+
+      speakJapanese(text) {
+        if (!this.enabled || !text) return;
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'ja-JP';
+            utter.rate = 0.88;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {
+          console.warn('Speech synthesis unavailable:', e);
+        }
+      }
+    };
+
+    /* =========================================================================
+       3. CONFETTI CELEBRATION ENGINE (RESPONSIVE CANVAS)
+       ========================================================================= */
+
+    const Confetti = {
+      canvas: null,
+      ctx: null,
+      particles: [],
+      running: false,
+
+      init() {
+        this.canvas = document.getElementById('confetti-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      },
+
+      resize() {
+        if (!this.canvas) return;
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+
+      burst(count = 60) {
+        const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: this.canvas.width * (0.2 + Math.random() * 0.6),
+            y: this.canvas.height * 0.35,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 14 - 4,
+            size: Math.random() * 8 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            life: 1
+          });
+        }
+        if (!this.running) {
+          this.running = true;
+          requestAnimationFrame(() => this.loop());
+        }
+      },
+
+      loop() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.36;
+          p.rot += p.vRot;
+          p.life -= 0.014;
+          this.ctx.save();
+          this.ctx.globalAlpha = Math.max(0, p.life);
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate(p.rot);
+          this.ctx.fillStyle = p.color;
+          this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          this.ctx.restore();
+        });
+        this.particles = this.particles.filter(p => p.life > 0 && p.y < this.canvas.height + 40);
+        if (this.particles.length > 0) {
+          requestAnimationFrame(() => this.loop());
+        } else {
+          this.running = false;
+        }
+      }
+    };
+
+    /* =========================================================================
+       4. MAIN APPLICATION CONTROLLER & ADAPTIVE ENGINE
+       ========================================================================= */
+
+    const app = {
+      state: {
+        xp: 0,
+        bestStreak: 0,
+        lessonsCompleted: 0,
+        sectionLessonsCompleted: {},
+        showRomaji: false,
+        romajiDefaultV2: true,
+        soundEnabled: true,
+        // Mastery map: { [itemId]: { seen, correct, wrong, streak, lastResult } }
+        mastery: {}
+      },
+
+      // Active Week Section (Defaults to latest section!)
+      activeSectionId: SECTIONS[SECTIONS.length - 1].id,
+
+      // Active Lesson Session State
+      session: {
+        lessonNum: 1,
+        mode: 'vocab_discovery',
+        baseTitle: '',
+        questions: [],
+        originalTotal: 0,
+        currentIndex: 0,
+        attempts: 0,
+        retriesCompleted: 0,
+        missedItemIds: new Set(),
+        streak: 0,
+        correctCount: 0,
+        xpEarned: 0,
+        startTime: 0,
+        timerInterval: null,
+        answered: false,
+        builderSelected: [],
+        newOrReviewCount: 0,
+        familiarCount: 0,
+        crossWeekCount: 0
+      },
+
+      getSection(id = this.activeSectionId) {
+        return SECTIONS.find(s => s.id === id) || SECTIONS[SECTIONS.length - 1];
+      },
+
+      getLessonsCompleted(sectionId = this.activeSectionId) {
+        return this.state.sectionLessonsCompleted[sectionId] || 0;
+      },
+
+      init() {
+        Confetti.init();
+        this.loadState();
+        // Always open to the latest section by default
+        this.activeSectionId = SECTIONS[SECTIONS.length - 1].id;
+        this.renderSectionSelector();
+        this.updateHeaderUI();
+        this.renderHome();
+      },
+
+      loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            this.state = { ...this.state, ...parsed };
+            if (!parsed.romajiDefaultV2) {
+              this.state.showRomaji = false;
+              this.state.romajiDefaultV2 = true;
+            }
+            if (!this.state.sectionLessonsCompleted) {
+              this.state.sectionLessonsCompleted = {};
+            }
+            if (this.state.lessonsCompleted > 0 && !this.state.sectionLessonsCompleted['dec_14_2026']) {
+              this.state.sectionLessonsCompleted['dec_14_2026'] = this.state.lessonsCompleted;
+            }
+            SoundFX.enabled = this.state.soundEnabled;
+          }
+        } catch (e) {
+          console.warn('Could not load saved state:', e);
+        }
+      },
+
+      saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+        } catch (e) {
+          console.warn('Could not save state:', e);
+        }
+      },
+
+      renderSectionSelector() {
+        const select = document.getElementById('section-selector');
+        if (!select) return;
+        const latestId = SECTIONS[SECTIONS.length - 1].id;
+        // Show newest first in the dropdown
+        select.innerHTML = [...SECTIONS].reverse().map(sec => {
+          const badge = sec.id === latestId ? ' ★' : '';
+          return `<option value="${sec.id}">📅 ${sec.dateLabel}${badge}</option>`;
+        }).join('');
+        select.value = this.activeSectionId;
+      },
+
+      switchSection(sectionId) {
+        SoundFX.playClick();
+        if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+        this.activeSectionId = sectionId;
+        this.showView('view-home');
+        this.renderHome();
+      },
+
+      openSecondaryStudy() {
+        const sec = this.getSection();
+        this.openStudyModal(sec.type === 'reading' ? 'reading' : 'grammar');
+      },
+
+      updateHeaderUI() {
+        document.getElementById('header-xp').textContent = this.state.xp;
+        document.getElementById('btn-romaji').textContent = this.state.showRomaji ? 'ABC: ON' : 'ABC: OFF';
+        document.getElementById('btn-sound').textContent = this.state.soundEnabled ? '🔊' : '🔇';
+      },
+
+      toggleRomaji() {
+        SoundFX.playClick();
+        this.state.showRomaji = !this.state.showRomaji;
+        this.saveState();
+        this.updateHeaderUI();
+        if (!document.getElementById('view-lesson').classList.contains('hidden')) {
+          this.renderCurrentQuestion();
+        }
+      },
+
+      toggleSound() {
+        this.state.soundEnabled = !this.state.soundEnabled;
+        SoundFX.enabled = this.state.soundEnabled;
+        if (this.state.soundEnabled) SoundFX.playClick();
+        this.saveState();
+        this.updateHeaderUI();
+      },
+
+      showView(viewId) {
+        ['view-home', 'view-lesson', 'view-summary'].forEach(id => {
+          document.getElementById(id).classList.toggle('hidden', id !== viewId);
+        });
+      },
+
+      goHome() {
+        SoundFX.playClick();
+        if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+        this.showView('view-home');
+        this.renderHome();
+      },
+
+      confirmQuitLesson() {
+        this.goHome();
+      },
+
+      /* -----------------------------------------------------------------------
+         MASTERY CLASSIFICATION (DRIVES THE 30% NEW/MISSED vs 70% FAMILIAR MIX)
+         ----------------------------------------------------------------------- */
+      classifyItem(id) {
+        const rec = this.state.mastery[id];
+        if (!rec || rec.seen === 0) return 'new';
+        // Keep missed items in 'review' (Practicing) until answered right on the first try in a future lesson
+        if (rec.lastResult === 'wrong') return 'review';
+        return 'familiar';
+      },
+
+      recordMastery(id, isCorrect) {
+        if (!this.state.mastery[id]) {
+          this.state.mastery[id] = { seen: 0, correct: 0, wrong: 0, streak: 0, lastResult: null };
+        }
+        const rec = this.state.mastery[id];
+        rec.seen += 1;
+        if (isCorrect) {
+          rec.correct += 1;
+          rec.streak += 1;
+          rec.lastResult = 'correct';
+        } else {
+          rec.wrong += 1;
+          rec.streak = 0;
+          rec.lastResult = 'wrong';
+        }
+        this.saveState();
+      },
+
+      shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      },
+
+      /* -----------------------------------------------------------------------
+         HOME SCREEN RENDERER
+         ----------------------------------------------------------------------- */
+      renderHome() {
+        const sec = this.getSection();
+        const completedCount = this.getLessonsCompleted(sec.id);
+
+        const selector = document.getElementById('section-selector');
+        if (selector) selector.value = sec.id;
+
+        const secStudyBtn = document.getElementById('btn-secondary-study');
+        if (secStudyBtn) {
+          secStudyBtn.innerHTML = sec.type === 'reading'
+            ? '<span>📜</span> Reading Story'
+            : '<span>🧩</span> Grammar Guide';
+        }
+
+        const allIds = [
+          ...sec.vocab.map(v => v.id),
+          ...sec.grammar.map(g => g.id),
+          ...sec.readingQs.map(r => r.id),
+          ...sec.sentences.map(s => s.id)
+        ];
+
+        let familiar = 0, learning = 0, unseen = 0;
+        allIds.forEach(id => {
+          const status = this.classifyItem(id);
+          if (status === 'familiar') familiar++;
+          else if (status === 'review') learning++;
+          else unseen++;
+        });
+
+        document.getElementById('stat-familiar').textContent = familiar;
+        document.getElementById('stat-learning').textContent = learning;
+        document.getElementById('stat-new').textContent = unseen;
+
+        const greeting = document.getElementById('home-greeting');
+        const subtitle = document.getElementById('home-subtitle');
+        if (completedCount === 0) {
+          greeting.textContent = sec.title;
+          subtitle.textContent = sec.type === 'reading'
+            ? 'Start Lesson 1 to check which New Year reading words you already know! Then Lesson 2+ mixes in reading questions & any tricky review from past weeks.'
+            : 'Lesson 1 checks what Japanese words you already know. Then each 3-minute lesson adapts just for you!';
+        } else {
+          greeting.textContent = `${sec.title} (${completedCount} Done!)`;
+          subtitle.textContent = 'Your next lesson mixes ~30% new or tricky items (including past misses!) with ~70% familiar review!';
+        }
+
+        // Render Duolingo-style Lesson Path
+        const container = document.getElementById('lesson-path-container');
+        container.innerHTML = '';
+
+        const nextLessonNum = completedCount + 1;
+        const nodesToShow = [...sec.lessons];
+        if (nextLessonNum > sec.lessons.length) {
+          nodesToShow.push({
+            num: nextLessonNum,
+            title: `Lesson ${nextLessonNum}: Endless Adaptive Quest`,
+            subtitle: '30% New/Review + 70% Familiar • Keep leveling up!',
+            icon: '🚀',
+            color: 'from-rose-400 to-pink-500',
+            border: 'border-pink-700',
+            mode: sec.type === 'reading' ? 'reading_master' : 'adaptive_master'
+          });
+        }
+
+        nodesToShow.forEach((node) => {
+          const isCompleted = node.num <= completedCount;
+          const isCurrent = node.num === nextLessonNum;
+          const isLocked = node.num > nextLessonNum;
+
+          const card = document.createElement('button');
+          card.disabled = isLocked;
+          card.onclick = () => this.startLesson(node.num, node.mode);
+
+          if (isLocked) {
+            card.className = 'w-full text-left rounded-2xl p-4 bg-slate-100 border-2 border-slate-200 opacity-70 cursor-not-allowed flex items-center justify-between gap-3';
+          } else if (isCurrent) {
+            card.className = `btn-3d w-full text-left rounded-2xl p-4 bg-gradient-to-r ${node.color} text-white border-2 ${node.border} border-b-4 shadow-md flex items-center justify-between gap-3`;
+          } else {
+            card.className = 'btn-3d w-full text-left rounded-2xl p-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-2 border-emerald-300 border-b-4 flex items-center justify-between gap-3';
+          }
+
+          const statusPill = isLocked
+            ? '<span class="text-xs font-bold bg-slate-200 text-slate-500 px-2.5 py-1 rounded-full shrink-0">🔒 Locked</span>'
+            : isCurrent
+              ? '<span class="text-xs font-bold bg-white/25 text-white px-3 py-1 rounded-full shrink-0">▶ PLAY</span>'
+              : '<span class="text-xs font-bold bg-emerald-200 text-emerald-800 px-2.5 py-1 rounded-full shrink-0">✓ Replay</span>';
+
+          card.innerHTML = `
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl ${isCurrent ? 'bg-white/20' : 'bg-white'} flex items-center justify-center text-2xl shadow-sm shrink-0">
+                ${node.icon}
+              </div>
+              <div>
+                <div class="font-display font-bold text-base sm:text-lg">${node.title}</div>
+                <div class="text-xs sm:text-sm ${isCurrent ? 'text-white/90' : 'text-slate-600'} font-semibold">${node.subtitle}</div>
+              </div>
+            </div>
+            ${statusPill}
+          `;
+          container.appendChild(card);
+        });
+
+        // Optional Writing Word Bank Section (for Reading Weeks with open-ended writing prompts)
+        if (sec.writingVocab && sec.writingVocab.length > 0) {
+          const bonusBox = document.createElement('div');
+          bonusBox.className = 'mt-3 pt-4 border-t-2 border-dashed border-amber-200';
+          bonusBox.innerHTML = `
+            <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-white border-2 border-amber-200 flex items-center justify-center text-2xl shrink-0">✏️</div>
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-display font-bold text-base sm:text-lg text-amber-900">Optional: Writing Word Bank</span>
+                    <span class="text-[11px] font-bold uppercase bg-amber-200 text-amber-800 px-2 py-0.5 rounded-full">Bonus</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-amber-800 font-medium mt-0.5">
+                    Useful single words (nouns, verbs & adjectives) to help you write your own answers for Questions #5 & #6!
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <button onclick="app.startBonusWritingLesson()" class="btn-3d flex-1 bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-105 text-white font-display font-bold py-2.5 px-4 rounded-xl border-2 border-orange-700 border-b-4 text-sm">
+                  🎮 Practice Writing Words
+                </button>
+                <button onclick="app.openStudyModal('writing')" class="btn-3d flex-1 bg-white hover:bg-amber-100 text-amber-800 font-display font-bold py-2.5 px-4 rounded-xl border-2 border-amber-300 border-b-4 text-sm">
+                  📖 Browse Word Bank
+                </button>
+              </div>
+            </div>
+          `;
+          container.appendChild(bonusBox);
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         DYNAMIC LESSON GENERATOR (30% NEW/MISSED + 70% FAMILIAR)
+         ----------------------------------------------------------------------- */
+      startNextLesson() {
+        const sec = this.getSection();
+        const nextNum = this.getLessonsCompleted(sec.id) + 1;
+        let mode;
+        if (sec.type === 'reading') {
+          if (nextNum === 1) mode = 'vocab_discovery';
+          else if (nextNum === 2) mode = 'reading_adaptive_1';
+          else if (nextNum === 3) mode = 'reading_adaptive_2';
+          else mode = 'reading_master';
+        } else {
+          if (nextNum === 1) mode = 'vocab_discovery';
+          else if (nextNum === 2) mode = 'adaptive_grammar_1';
+          else if (nextNum === 3) mode = 'adaptive_grammar_2';
+          else mode = 'adaptive_master';
+        }
+        this.startLesson(nextNum, mode);
+      },
+
+      // Optional Bonus Practice Game for Writing Word Bank vocabulary
+      startBonusWritingLesson() {
+        SoundFX.playClick();
+        const sec = this.getSection();
+        if (!sec.writingVocab || sec.writingVocab.length === 0) return;
+
+        const TOTAL_QUESTIONS = Math.min(10, sec.writingVocab.length);
+        // Prioritize words not yet mastered, then fill with random writing words
+        const unseenOrReview = this.shuffle(sec.writingVocab.filter(v => this.classifyItem(v.id) !== 'familiar'));
+        const familiar = this.shuffle(sec.writingVocab.filter(v => this.classifyItem(v.id) === 'familiar'));
+        const selected = [...unseenOrReview, ...familiar].slice(0, TOTAL_QUESTIONS);
+
+        const questions = selected.map((v, idx) => {
+          const fmt = idx % 2 === 0 ? 'jp_to_en' : 'en_to_jp';
+          const q = this.buildVocabQuestion(v, fmt, this.classifyItem(v.id), sec.writingVocab);
+          q.category = v.topic === 'resolution' ? 'Writing Words (#5)' : 'Writing Words (#6)';
+          return q;
+        });
+
+        this.session = {
+          lessonNum: 0,
+          mode: 'bonus_writing',
+          baseTitle: '✏️ Writing Word Bank',
+          questions,
+          originalTotal: questions.length,
+          currentIndex: 0,
+          attempts: 0,
+          retriesCompleted: 0,
+          missedItemIds: new Set(),
+          streak: 0,
+          correctCount: 0,
+          xpEarned: 0,
+          startTime: Date.now(),
+          timerInterval: null,
+          answered: false,
+          builderSelected: [],
+          newOrReviewCount: selected.filter(v => this.classifyItem(v.id) !== 'familiar').length,
+          familiarCount: selected.filter(v => this.classifyItem(v.id) === 'familiar').length,
+          crossWeekCount: 0
+        };
+
+        document.getElementById('lesson-title-bar').textContent = `✏️ Writing Word Bank (1/${questions.length})`;
+        document.getElementById('lesson-streak').textContent = '0';
+        this.showView('view-lesson');
+        this.startTimer();
+        this.renderCurrentQuestion();
+      },
+
+      // Gather any missed vocab/grammar/reading/sentence items from previous weeks
+      getPreviousWeeksMissedPool(currentSectionId) {
+        const currentIdx = SECTIONS.findIndex(s => s.id === currentSectionId);
+        if (currentIdx <= 0) return [];
+        const missed = [];
+        for (let i = 0; i < currentIdx; i++) {
+          const prevSec = SECTIONS[i];
+          prevSec.vocab.forEach(v => {
+            if (this.classifyItem(v.id) === 'review') {
+              missed.push({ kind: 'vocab', id: v.id, data: v, sourceVocab: prevSec.vocab, fromPrevWeek: prevSec.dateLabel });
+            }
+          });
+          prevSec.grammar.forEach(g => {
+            if (this.classifyItem(g.id) === 'review') {
+              missed.push({ kind: 'grammar', id: g.id, data: g, fromPrevWeek: prevSec.dateLabel });
+            }
+          });
+          prevSec.readingQs.forEach(r => {
+            if (this.classifyItem(r.id) === 'review') {
+              missed.push({ kind: 'reading', id: r.id, data: r, fromPrevWeek: prevSec.dateLabel });
+            }
+          });
+          prevSec.sentences.forEach(s => {
+            if (this.classifyItem(s.id) === 'review') {
+              missed.push({ kind: 'sentence', id: s.id, data: s, fromPrevWeek: prevSec.dateLabel });
+            }
+          });
+        }
+        return this.shuffle(missed);
+      },
+
+      startLesson(lessonNum, mode) {
+        SoundFX.playClick();
+        const sec = this.getSection();
+        const TOTAL_QUESTIONS = 12; // ~2.5 to 3 minutes
+        let questions = [];
+        let newOrReviewCount = 0;
+        let familiarCount = 0;
+        let crossWeekCount = 0;
+
+        if (lessonNum === 1 || mode === 'vocab_discovery') {
+          // LESSON 1: Pure Vocabulary Discovery for the current section
+          let coreVocab;
+          if (sec.type === 'reading') {
+            const core = sec.vocab.filter(v => v.group === 'core');
+            const extra = this.shuffle(sec.vocab.filter(v => v.group !== 'core'));
+            coreVocab = [...this.shuffle(core).slice(0, 8), ...extra.slice(0, 4)];
+          } else {
+            coreVocab = [
+              ...sec.vocab.filter(v => v.group === 'kanji' || v.group === 'adj'),
+              ...this.shuffle(sec.vocab.filter(v => v.group === 'extra')).slice(0, 3)
+            ];
+          }
+          const selected = this.shuffle(coreVocab).slice(0, TOTAL_QUESTIONS);
+
+          selected.forEach((v, idx) => {
+            const status = this.classifyItem(v.id);
+            if (status === 'familiar') familiarCount++;
+            else newOrReviewCount++;
+
+            let qFormat = 'jp_to_en';
+            if (v.isKanji && idx % 3 === 1) qFormat = 'kanji_to_kana';
+            else if (idx % 3 === 2) qFormat = 'en_to_jp';
+
+            questions.push(this.buildVocabQuestion(v, qFormat, status, sec.vocab));
+          });
+        } else {
+          // LESSON 2+: Dynamic ~30% New/Missed (4 Qs) & ~70% Familiar (8 Qs)
+          const targetNewOrReview = 4;
+          const targetFamiliar = TOTAL_QUESTIONS - targetNewOrReview;
+
+          let allPool = [];
+          if (sec.type === 'reading') {
+            const readingPool = sec.readingQs;
+            const sentencePool = (mode === 'reading_adaptive_2' || mode === 'reading_master') ? sec.sentences : [];
+            allPool = [
+              ...sec.vocab.map(v => ({ kind: 'vocab', id: v.id, data: v, sourceVocab: sec.vocab })),
+              ...readingPool.map(r => ({ kind: 'reading', id: r.id, data: r })),
+              ...sentencePool.map(s => ({ kind: 'sentence', id: s.id, data: s }))
+            ];
+          } else {
+            const grammarPool = mode === 'adaptive_grammar_1'
+              ? sec.grammar.filter(g => g.form.key === 'past' || g.form.key === 'negative')
+              : sec.grammar;
+            const sentencePool = (mode === 'adaptive_grammar_2' || mode === 'adaptive_master')
+              ? sec.sentences
+              : [];
+            allPool = [
+              ...sec.vocab.map(v => ({ kind: 'vocab', id: v.id, data: v, sourceVocab: sec.vocab })),
+              ...grammarPool.map(g => ({ kind: 'grammar', id: g.id, data: g })),
+              ...sentencePool.map(s => ({ kind: 'sentence', id: s.id, data: s }))
+            ];
+          }
+
+          const wrongItems = this.shuffle(allPool.filter(item => this.classifyItem(item.id) === 'review'));
+          const prevMissedItems = this.getPreviousWeeksMissedPool(sec.id);
+          const unseenItems = this.shuffle(allPool.filter(item => this.classifyItem(item.id) === 'new'));
+          const familiarItems = this.shuffle(allPool.filter(item => this.classifyItem(item.id) === 'familiar'));
+
+          const unseenSpecialFirst = [
+            ...unseenItems.filter(i => i.kind === 'sentence' || i.kind === 'reading' || i.kind === 'grammar'),
+            ...unseenItems.filter(i => i.kind === 'vocab')
+          ];
+
+          const pickedNewOrReview = [];
+          const pickedIds = new Set();
+
+          // Pull in up to 2 missed items from earlier weeks first
+          for (const item of prevMissedItems.slice(0, 2)) {
+            if (pickedNewOrReview.length >= targetNewOrReview) break;
+            pickedNewOrReview.push({ ...item, tag: 'prev_review' });
+            pickedIds.add(item.id);
+            crossWeekCount++;
+          }
+
+          for (const item of [...wrongItems, ...unseenSpecialFirst]) {
+            if (pickedNewOrReview.length >= targetNewOrReview) break;
+            if (pickedIds.has(item.id)) continue;
+            pickedNewOrReview.push({ ...item, tag: this.classifyItem(item.id) });
+            pickedIds.add(item.id);
+          }
+
+          const pickedFamiliar = [];
+          for (const item of familiarItems) {
+            if (pickedFamiliar.length >= targetFamiliar) break;
+            if (pickedIds.has(item.id)) continue;
+            pickedFamiliar.push({ ...item, tag: 'familiar' });
+            pickedIds.add(item.id);
+          }
+
+          const remainingPool = this.shuffle(allPool.filter(i => !pickedIds.has(i.id)));
+          while (pickedNewOrReview.length + pickedFamiliar.length < TOTAL_QUESTIONS && remainingPool.length > 0) {
+            const extra = remainingPool.pop();
+            pickedNewOrReview.push({ ...extra, tag: this.classifyItem(extra.id) });
+          }
+
+          newOrReviewCount = pickedNewOrReview.length;
+          familiarCount = pickedFamiliar.length;
+
+          const combined = this.shuffle([...pickedNewOrReview, ...pickedFamiliar]);
+
+          combined.forEach((entry, idx) => {
+            if (entry.kind === 'vocab') {
+              const formats = entry.data.isKanji
+                ? ['jp_to_en', 'en_to_jp', 'kanji_to_kana']
+                : ['jp_to_en', 'en_to_jp'];
+              const fmt = formats[idx % formats.length];
+              questions.push(this.buildVocabQuestion(entry.data, fmt, entry.tag, entry.sourceVocab || sec.vocab, entry.fromPrevWeek));
+            } else if (entry.kind === 'grammar') {
+              questions.push(this.buildGrammarQuestion(entry.data, entry.tag, entry.fromPrevWeek));
+            } else if (entry.kind === 'reading') {
+              questions.push(this.buildReadingQuestion(entry.data, entry.tag, entry.fromPrevWeek));
+            } else if (entry.kind === 'sentence') {
+              questions.push(this.buildSentenceQuestion(entry.data, entry.tag, entry.fromPrevWeek));
+            }
+          });
+        }
+
+        this.session = {
+          lessonNum,
+          mode,
+          baseTitle: `${sec.dateLabel} • Lesson ${lessonNum}`,
+          questions,
+          originalTotal: questions.length,
+          currentIndex: 0,
+          attempts: 0,
+          retriesCompleted: 0,
+          missedItemIds: new Set(),
+          streak: 0,
+          correctCount: 0,
+          xpEarned: 0,
+          startTime: Date.now(),
+          timerInterval: null,
+          answered: false,
+          builderSelected: [],
+          newOrReviewCount,
+          familiarCount,
+          crossWeekCount
+        };
+
+        document.getElementById('lesson-title-bar').textContent = `${sec.dateLabel} • Lesson ${lessonNum} (1/${questions.length})`;
+        document.getElementById('lesson-streak').textContent = '0';
+        this.showView('view-lesson');
+        this.startTimer();
+        this.renderCurrentQuestion();
+      },
+
+      buildVocabQuestion(v, format, tag, vocabPool = VOCAB_DATA, fromPrevWeek = null) {
+        const distractors = this.shuffle(vocabPool.filter(item => item.id !== v.id)).slice(0, 3);
+
+        if (format === 'jp_to_en') {
+          return {
+            itemId: v.id,
+            category: 'Vocabulary',
+            tag,
+            fromPrevWeek,
+            mode: 'choice',
+            instruction: 'What does this Japanese word mean?',
+            emoji: v.emoji,
+            promptMain: v.kanji,
+            promptSub: v.isKanji ? `${v.kana} (${v.romaji})` : v.romaji,
+            promptSubNoRomaji: v.isKanji ? v.kana : '',
+            speechText: v.kana,
+            options: this.shuffle([v, ...distractors]).map(opt => ({
+              label: opt.en,
+              sub: opt.emoji,
+              subNoRomaji: opt.emoji,
+              isCorrect: opt.id === v.id
+            })),
+            explain: `${v.kanji} (${v.kana}) means "${v.en}"!`
+          };
+        }
+
+        if (format === 'kanji_to_kana') {
+          return {
+            itemId: v.id,
+            category: 'Kanji Reading',
+            tag,
+            fromPrevWeek,
+            mode: 'choice',
+            instruction: `How do you read this Kanji for "${v.en}"?`,
+            emoji: v.emoji,
+            promptMain: v.kanji,
+            promptSub: `Hint: means "${v.en}"`,
+            hideRomajiOnPrompt: true,
+            speechText: v.kana,
+            options: this.shuffle([v, ...distractors]).map(opt => ({
+              label: opt.kana,
+              sub: opt.romaji,
+              subNoRomaji: '',
+              isCorrect: opt.id === v.id
+            })),
+            explain: `${v.kanji} is read "${v.kana}" (${v.romaji}) and means "${v.en}"!`
+          };
+        }
+
+        return {
+          itemId: v.id,
+          category: 'Vocabulary',
+          tag,
+          fromPrevWeek,
+          mode: 'choice',
+          instruction: 'Pick the matching Japanese word!',
+          emoji: v.emoji,
+          promptMain: v.en,
+          promptSub: '',
+          speechText: v.kana,
+          hideAudioBeforeAnswer: true,
+          options: this.shuffle([v, ...distractors]).map(opt => ({
+            label: opt.kanji,
+            sub: opt.isKanji ? `${opt.kana} • ${opt.romaji}` : opt.romaji,
+            subNoRomaji: opt.isKanji ? opt.kana : '',
+            isCorrect: opt.id === v.id
+          })),
+          explain: `"${v.en}" in Japanese is ${v.kanji} (${v.kana})!`
+        };
+      },
+
+      buildGrammarQuestion(g, tag, fromPrevWeek = null) {
+        const baseJp = g.adj.shortJp || g.adj.jp;
+        const allOptions = CONJUGATION_FORMS.map(f => ({
+          label: `${baseJp} ${f.endingJp}`,
+          sub: `${g.adj.romaji} ${f.endingRomaji}`,
+          subNoRomaji: '',
+          isCorrect: f.key === g.form.key
+        }));
+
+        return {
+          itemId: g.id,
+          category: 'Grammar Power',
+          tag,
+          fromPrevWeek,
+          mode: 'choice',
+          instruction: `Change "${g.adj.jp}" (${g.adj.en}) into ${g.form.enLabel}!`,
+          emoji: g.adj.emoji,
+          promptMain: g.form.enTemplate(g.adj),
+          promptSub: `${g.form.jpLabel} of ${g.adj.jp}`,
+          speechText: `${baseJp}${g.form.endingJp}`,
+          hideAudioBeforeAnswer: true,
+          options: this.shuffle(allOptions),
+          explain: `${g.form.tip} So "${g.form.enTemplate(g.adj)}" is ${baseJp} ${g.form.endingJp}!`
+        };
+      },
+
+      buildReadingQuestion(r, tag, fromPrevWeek = null) {
+        return {
+          itemId: r.id,
+          category: 'Reading Check',
+          tag,
+          fromPrevWeek,
+          mode: 'choice',
+          instruction: r.instruction,
+          emoji: r.emoji,
+          promptMain: r.promptMain,
+          promptSub: r.promptSub,
+          speechText: r.speechText,
+          options: this.shuffle(r.options),
+          explain: r.explain
+        };
+      },
+
+      buildSentenceQuestion(s, tag, fromPrevWeek = null) {
+        const bankTokens = this.shuffle([...s.tokens, ...s.distractors]).map((text, idx) => ({
+          uid: `tok_${idx}`,
+          text
+        }));
+
+        return {
+          itemId: s.id,
+          category: 'Sentence Builder',
+          tag,
+          fromPrevWeek,
+          mode: 'builder',
+          instruction: 'Build this sentence in Japanese!',
+          emoji: '🧩',
+          promptMain: s.en,
+          promptSub: s.hint,
+          speechText: s.speech,
+          hideAudioBeforeAnswer: true,
+          correctTokens: s.tokens,
+          bankTokens,
+          explain: `${s.tokens.join(' ')} (${s.romaji})`
+        };
+      },
+
+      /* -----------------------------------------------------------------------
+         LESSON TIMER & QUESTION RENDERING
+         ----------------------------------------------------------------------- */
+      startTimer() {
+        if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+        this.session.timerInterval = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - this.session.startTime) / 1000);
+          const mins = Math.floor(elapsed / 60);
+          const secs = String(elapsed % 60).padStart(2, '0');
+          document.getElementById('lesson-timer').textContent = `${mins}:${secs}`;
+        }, 500);
+      },
+
+      speakCurrentPrompt() {
+        const q = this.session.questions[this.session.currentIndex];
+        if (q && q.speechText) SoundFX.speakJapanese(q.speechText);
+      },
+
+      renderCurrentQuestion() {
+        const q = this.session.questions[this.session.currentIndex];
+        this.session.answered = false;
+        this.session.builderSelected = [];
+
+        // Progress Bar advances only on correct answers (Duolingo-style)
+        const pct = Math.min(100, Math.round((this.session.correctCount / Math.max(1, this.session.originalTotal)) * 100));
+        document.getElementById('lesson-progress-bar').style.width = `${pct}%`;
+
+        // Update top lesson title bar for normal questions vs. end-of-lesson Mistake Review
+        const titleBar = document.getElementById('lesson-title-bar');
+        if (q.isRetry) {
+          const remaining = this.session.questions.length - this.session.currentIndex;
+          titleBar.textContent = `🔁 Mistake Review (${remaining} left)`;
+        } else {
+          titleBar.textContent = `${this.session.baseTitle} (${this.session.currentIndex + 1}/${this.session.originalTotal})`;
+        }
+
+        // Badges
+        const catBadge = document.getElementById('q-type-badge');
+        catBadge.textContent = q.category;
+        catBadge.className = q.category.includes('Grammar') || q.category.includes('Sentence')
+          ? 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-700'
+          : q.category.includes('Reading')
+            ? 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-rose-100 text-rose-700'
+            : 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-700';
+
+        const adaptBadge = document.getElementById('q-adaptive-badge');
+        if (q.isRetry) {
+          adaptBadge.textContent = '🔁 Try Again!';
+          adaptBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
+        } else if (q.tag === 'prev_review') {
+          adaptBadge.textContent = `🔄 ${q.fromPrevWeek || 'Past'} Review`;
+          adaptBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-fuchsia-100 text-fuchsia-700';
+        } else if (q.tag === 'review') {
+          adaptBadge.textContent = '🎯 Tricky Review';
+          adaptBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700';
+        } else if (q.tag === 'familiar') {
+          adaptBadge.textContent = '💪 Familiar Boost';
+          adaptBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+        } else {
+          adaptBadge.textContent = '✨ New Discovery';
+          adaptBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-700';
+        }
+
+        // Prompt
+        document.getElementById('q-instruction').textContent = q.instruction;
+        const emojiEl = document.getElementById('q-emoji');
+        if (q.emoji) {
+          emojiEl.textContent = q.emoji;
+          emojiEl.classList.remove('hidden');
+        } else {
+          emojiEl.classList.add('hidden');
+        }
+
+        document.getElementById('q-prompt-main').textContent = q.promptMain;
+
+        const subEl = document.getElementById('q-prompt-sub');
+        const subText = this.state.showRomaji
+          ? q.promptSub
+          : (q.promptSubNoRomaji !== undefined
+            ? q.promptSubNoRomaji
+            : ((q.mode === 'builder' || q.category === 'Grammar Power' || q.category === 'Kanji Reading' || q.category === 'Reading Check') ? q.promptSub : ''));
+        if (subText) {
+          subEl.textContent = subText;
+          subEl.classList.remove('hidden');
+        } else {
+          subEl.classList.add('hidden');
+        }
+
+        // Audio button visibility
+        const speakBtn = document.getElementById('btn-speak-prompt');
+        speakBtn.classList.toggle('hidden', !!q.hideAudioBeforeAnswer);
+
+        // Hide feedback
+        document.getElementById('feedback-box').classList.add('hidden');
+
+        // Render Mode A (Choice) or Mode B (Builder)
+        const optGrid = document.getElementById('options-grid');
+        const builderArea = document.getElementById('builder-area');
+
+        if (q.mode === 'choice') {
+          optGrid.classList.remove('hidden');
+          builderArea.classList.add('hidden');
+          optGrid.innerHTML = '';
+
+          q.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-3d bg-slate-50 hover:bg-indigo-50 text-slate-800 border-2 border-slate-200 border-b-4 hover:border-indigo-300 rounded-2xl p-4 text-left transition-all flex flex-col justify-center min-h-[76px]';
+            btn.dataset.idx = idx;
+            btn.onclick = () => this.handleChoiceClick(idx, btn);
+
+            const optSubText = this.state.showRomaji
+              ? opt.sub
+              : (opt.subNoRomaji !== undefined
+                ? opt.subNoRomaji
+                : (q.category === 'Reading Check' ? opt.sub : ''));
+            btn.innerHTML = `
+              <div class="font-jp font-bold text-base sm:text-lg leading-snug">${opt.label}</div>
+              ${optSubText ? `<div class="text-xs font-semibold text-slate-500 mt-0.5">${optSubText}</div>` : ''}
+            `;
+            optGrid.appendChild(btn);
+          });
+        } else {
+          optGrid.classList.add('hidden');
+          builderArea.classList.remove('hidden');
+          this.renderBuilderUI();
+        }
+      },
+
+      handleChoiceClick(idx, clickedBtn) {
+        if (this.session.answered) return;
+        this.session.answered = true;
+
+        const q = this.session.questions[this.session.currentIndex];
+        const chosen = q.options[idx];
+        const buttons = document.querySelectorAll('#options-grid button');
+
+        buttons.forEach((btn, i) => {
+          btn.disabled = true;
+          if (q.options[i].isCorrect) {
+            btn.className = 'rounded-2xl p-4 text-left border-2 border-emerald-500 bg-emerald-50 text-emerald-900 flex flex-col justify-center min-h-[76px]';
+          } else if (i === idx && !chosen.isCorrect) {
+            btn.className = 'rounded-2xl p-4 text-left border-2 border-rose-400 bg-rose-50 text-rose-900 flex flex-col justify-center min-h-[76px] animate-shake';
+          } else {
+            btn.className = 'rounded-2xl p-4 text-left border-2 border-slate-200 bg-slate-50 text-slate-400 opacity-60 flex flex-col justify-center min-h-[76px]';
+          }
+        });
+
+        this.finishQuestionEvaluation(chosen.isCorrect, q);
+      },
+
+      /* -----------------------------------------------------------------------
+         SENTENCE BUILDER INTERACTIONS
+         ----------------------------------------------------------------------- */
+      renderBuilderUI() {
+        const q = this.session.questions[this.session.currentIndex];
+        const dropzone = document.getElementById('builder-dropzone');
+        const bank = document.getElementById('builder-bank');
+
+        if (this.session.builderSelected.length === 0) {
+          dropzone.innerHTML = '<span class="text-sm text-indigo-400 font-bold">Tap the Japanese tiles below in order!</span>';
+        } else {
+          dropzone.innerHTML = '';
+          this.session.builderSelected.forEach((tok, idx) => {
+            const tile = document.createElement('button');
+            tile.disabled = this.session.answered;
+            tile.className = 'btn-3d bg-indigo-500 text-white font-jp font-bold px-3.5 py-2 rounded-xl border-2 border-indigo-700 border-b-4 text-sm sm:text-base';
+            tile.textContent = tok.text;
+            tile.onclick = () => {
+              if (this.session.answered) return;
+              SoundFX.playClick();
+              this.session.builderSelected.splice(idx, 1);
+              this.renderBuilderUI();
+            };
+            dropzone.appendChild(tile);
+          });
+        }
+
+        bank.innerHTML = '';
+        const selectedIds = new Set(this.session.builderSelected.map(t => t.uid));
+        q.bankTokens.forEach(tok => {
+          const isUsed = selectedIds.has(tok.uid);
+          const tile = document.createElement('button');
+          tile.disabled = isUsed || this.session.answered;
+          tile.className = isUsed
+            ? 'bg-slate-100 text-slate-300 font-jp font-bold px-3.5 py-2 rounded-xl border-2 border-slate-200 text-sm sm:text-base cursor-default'
+            : 'btn-3d bg-white hover:bg-indigo-50 text-slate-800 font-jp font-bold px-3.5 py-2 rounded-xl border-2 border-slate-300 border-b-4 text-sm sm:text-base';
+          tile.textContent = tok.text;
+          tile.onclick = () => {
+            if (isUsed || this.session.answered) return;
+            SoundFX.playClick();
+            this.session.builderSelected.push(tok);
+            this.renderBuilderUI();
+          };
+          bank.appendChild(tile);
+        });
+
+        document.getElementById('btn-builder-clear').disabled = this.session.answered;
+        document.getElementById('btn-builder-check').disabled = this.session.answered || this.session.builderSelected.length === 0;
+      },
+
+      clearBuilder() {
+        if (this.session.answered) return;
+        SoundFX.playClick();
+        this.session.builderSelected = [];
+        this.renderBuilderUI();
+      },
+
+      checkBuilderAnswer() {
+        if (this.session.answered || this.session.builderSelected.length === 0) return;
+        this.session.answered = true;
+        const q = this.session.questions[this.session.currentIndex];
+        const built = this.session.builderSelected.map(t => t.text).join('');
+        const target = q.correctTokens.join('');
+        const isCorrect = built === target;
+        this.renderBuilderUI();
+        this.finishQuestionEvaluation(isCorrect, q);
+      },
+
+      /* -----------------------------------------------------------------------
+         EVALUATION, CELEBRATIONS & FEEDBACK
+         ----------------------------------------------------------------------- */
+      finishQuestionEvaluation(isCorrect, q) {
+        this.session.attempts += 1;
+        // Record mastery only on first-try answers; any item missed this lesson stays in "Practicing"
+        // until the student gets it right on the first try in a future lesson
+        if (!isCorrect) {
+          this.session.missedItemIds.add(q.itemId);
+          if (!q.isRetry) {
+            this.recordMastery(q.itemId, false);
+          }
+        } else if (!q.isRetry && !this.session.missedItemIds.has(q.itemId)) {
+          this.recordMastery(q.itemId, true);
+        }
+
+        // Reveal audio button & pronounce the Japanese answer
+        document.getElementById('btn-speak-prompt').classList.remove('hidden');
+        if (q.speechText) {
+          setTimeout(() => SoundFX.speakJapanese(q.speechText), 180);
+        }
+
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackExplain = document.getElementById('feedback-explain');
+        const nextBtn = document.getElementById('btn-next-q');
+
+        if (isCorrect) {
+          this.session.correctCount += 1;
+          if (q.isRetry) {
+            this.session.retriesCompleted += 1;
+          }
+          this.session.streak += 1;
+          if (this.session.streak > this.state.bestStreak) {
+            this.state.bestStreak = this.session.streak;
+          }
+
+          // Advance progress bar immediately when answered correctly
+          const pct = Math.min(100, Math.round((this.session.correctCount / Math.max(1, this.session.originalTotal)) * 100));
+          document.getElementById('lesson-progress-bar').style.width = `${pct}%`;
+
+          const bonus = this.session.streak >= 3 ? 5 : 0;
+          const gained = 10 + bonus;
+          this.session.xpEarned += gained;
+          this.state.xp += gained;
+          this.saveState();
+          this.updateHeaderUI();
+
+          // Celebratory streak effects!
+          if (this.session.streak === 3 || this.session.streak === 5 || (this.session.streak > 5 && this.session.streak % 3 === 0)) {
+            SoundFX.playStreak();
+            Confetti.burst(55);
+            this.showStreakToast(this.session.streak);
+          } else {
+            SoundFX.playCorrect();
+          }
+
+          feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 animate-pop';
+          feedbackTitle.textContent = q.isRetry
+            ? `🌟 Nailed it on the retry! +${gained} XP`
+            : (bonus > 0 ? `🔥 Streak Bonus! +${gained} XP` : `🎉 Awesome! +${gained} XP`);
+          nextBtn.className = 'btn-3d shrink-0 bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-emerald-700 border-b-4 text-base';
+        } else {
+          this.session.streak = 0;
+          SoundFX.playWrong();
+
+          // Queue a freshly shuffled copy of this question at the end of the lesson until answered correctly
+          const retryQ = {
+            ...q,
+            isRetry: true,
+            options: q.options ? this.shuffle(q.options) : undefined,
+            bankTokens: q.bankTokens ? this.shuffle(q.bankTokens) : undefined
+          };
+          this.session.questions.push(retryQ);
+
+          feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-rose-300 bg-rose-50 text-rose-900 animate-pop';
+          feedbackTitle.textContent = '💡 Good try! We’ll try this one again at the end:';
+          nextBtn.className = 'btn-3d shrink-0 bg-rose-500 hover:bg-rose-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-rose-700 border-b-4 text-base';
+        }
+
+        document.getElementById('lesson-streak').textContent = this.session.streak;
+        if (isCorrect && this.session.streak >= 2) {
+          const pill = document.getElementById('lesson-streak-pill');
+          pill.classList.remove('animate-streak');
+          void pill.offsetWidth;
+          pill.classList.add('animate-streak');
+        }
+
+        feedbackExplain.textContent = q.explain;
+        feedbackBox.classList.remove('hidden');
+      },
+
+      showStreakToast(streak) {
+        const banner = document.getElementById('streak-banner');
+        const text = document.getElementById('streak-banner-text');
+        text.textContent = streak >= 5
+          ? `${streak} in a row! UNSTOPPABLE!`
+          : `${streak} in a row! You're on fire!`;
+        banner.classList.remove('hidden');
+        setTimeout(() => banner.classList.add('hidden'), 2000);
+      },
+
+      nextQuestion() {
+        SoundFX.playClick();
+        this.session.currentIndex += 1;
+        if (this.session.currentIndex >= this.session.questions.length) {
+          this.completeLesson();
+        } else {
+          this.renderCurrentQuestion();
+        }
+      },
+
+      completeLesson() {
+        if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+        document.getElementById('lesson-progress-bar').style.width = '100%';
+
+        const elapsed = Math.floor((Date.now() - this.session.startTime) / 1000);
+        const mins = Math.floor(elapsed / 60);
+        const secs = String(elapsed % 60).padStart(2, '0');
+        const accuracy = Math.round((this.session.correctCount / Math.max(1, this.session.attempts)) * 100);
+
+        const completionBonus = 30;
+        this.session.xpEarned += completionBonus;
+        this.state.xp += completionBonus;
+
+        const sec = this.getSection();
+        const prevCompleted = this.getLessonsCompleted(sec.id);
+        if (this.session.mode !== 'bonus_writing' && this.session.lessonNum > prevCompleted) {
+          this.state.sectionLessonsCompleted[sec.id] = this.session.lessonNum;
+        }
+        this.saveState();
+        this.updateHeaderUI();
+
+        SoundFX.playLessonComplete();
+        Confetti.burst(110);
+
+        document.getElementById('summary-xp').textContent = `+${this.session.xpEarned}`;
+        document.getElementById('summary-accuracy').textContent = `${accuracy}%`;
+        document.getElementById('summary-time').textContent = `${mins}:${secs}`;
+        document.getElementById('summary-subtitle').textContent =
+          accuracy >= 85 ? 'Incredible work! You are a Japanese superstar!' : 'Great practice! Every mistake helps your brain grow!';
+
+        const noteEl = document.getElementById('summary-adaptive-note');
+        const retryNote = this.session.retriesCompleted > 0
+          ? ` You also conquered <strong>${this.session.retriesCompleted} missed question${this.session.retriesCompleted > 1 ? 's' : ''}</strong> in the Mistake Review round — they'll stay in <strong>🎯 Practicing</strong> until you get them right on the first try in a future lesson!`
+          : '';
+
+        if (this.session.mode === 'bonus_writing') {
+          noteEl.innerHTML = `
+            <strong class="font-display text-amber-700 block mb-1">✏️ Writing Word Bank Complete!</strong>
+            Awesome job practicing these bonus words!${retryNote} Now you can pick the words you like and combine them into <strong>your own Japanese sentences</strong> for Questions #5 and #6.
+          `;
+        } else if (this.session.lessonNum === 1) {
+          noteEl.innerHTML = `
+            <strong class="font-display text-sky-700 block mb-1">🌱 Word Discovery Complete!</strong>
+            Now Nihongo Quest knows which words you're already great at and which ones to practice.${retryNote} Your next lesson will mix <strong>~30% new or missed items</strong> with <strong>~70% familiar review</strong>!
+          `;
+        } else {
+          const pctNew = Math.round((this.session.newOrReviewCount / Math.max(1, this.session.originalTotal)) * 100);
+          const pctFam = 100 - pctNew;
+          const crossNote = this.session.crossWeekCount > 0
+            ? ` It also snuck in <strong>${this.session.crossWeekCount} review item${this.session.crossWeekCount > 1 ? 's' : ''}</strong> from earlier homework!`
+            : '';
+          noteEl.innerHTML = `
+            <strong class="font-display text-sky-700 block mb-1">🧠 Adaptive Lesson Breakdown</strong>
+            This lesson mixed <strong>${pctNew}% new/tricky practice</strong> with <strong>${pctFam}% familiar review</strong>.${crossNote}${retryNote} Any missed items will also pop back up in future lessons until you master them!
+          `;
+        }
+
+        this.showView('view-summary');
+      },
+
+      /* -----------------------------------------------------------------------
+         STUDY DOJO MODAL (VOCABULARY, READING STORY & GRAMMAR GUIDE)
+         ----------------------------------------------------------------------- */
+      openStudyModal(defaultTab = 'vocab') {
+        SoundFX.playClick();
+        document.getElementById('study-modal').classList.remove('hidden');
+        this.switchStudyTab(defaultTab);
+      },
+
+      closeStudyModal() {
+        SoundFX.playClick();
+        document.getElementById('study-modal').classList.add('hidden');
+      },
+
+      switchStudyTab(tab) {
+        const sec = this.getSection();
+        const tabVocab = document.getElementById('tab-vocab');
+        const tabReading = document.getElementById('tab-reading');
+        const tabWriting = document.getElementById('tab-writing');
+        const tabGrammar = document.getElementById('tab-grammar');
+        const body = document.getElementById('study-modal-body');
+
+        const hasWriting = sec.writingVocab && sec.writingVocab.length > 0;
+        tabReading.classList.toggle('hidden', !sec.passage);
+        tabWriting.classList.toggle('hidden', !hasWriting);
+
+        tabVocab.className = 'px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-indigo-600';
+        tabReading.className = `${sec.passage ? '' : 'hidden '}px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-emerald-600`;
+        tabWriting.className = `${hasWriting ? '' : 'hidden '}px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-amber-600`;
+        tabGrammar.className = 'px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-purple-600';
+
+        if (tab === 'vocab') {
+          tabVocab.className = 'px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-indigo-600 text-white';
+
+          body.innerHTML = `
+            <p class="text-xs sm:text-sm text-slate-500 mb-4 font-medium">Showing <strong>${sec.title}</strong> words. Tap any word to hear it in Japanese! 🔊</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${sec.vocab.map(v => `
+                <button onclick="SoundFX.speakJapanese('${v.kana}')" class="flex items-center justify-between bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-300 rounded-2xl p-3 text-left transition-colors">
+                  <div class="flex items-center gap-3">
+                    <span class="text-2xl">${v.emoji}</span>
+                    <div>
+                      <div class="font-jp font-bold text-lg text-slate-800">${v.kanji}</div>
+                      <div class="text-xs font-semibold text-indigo-500">${v.isKanji ? `${v.kana} • ` : ''}${v.romaji}</div>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <div class="font-bold text-sm text-slate-700">${v.en}</div>
+                    <div class="text-[11px] text-slate-400">🔊 Tap</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        } else if (tab === 'writing' && hasWriting) {
+          tabWriting.className = 'px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-amber-500 text-white';
+
+          const resWords = sec.writingVocab.filter(w => w.topic === 'resolution');
+          const breakWords = sec.writingVocab.filter(w => w.topic === 'winter_break');
+
+          const renderWordCards = (list) => list.map(v => `
+            <button onclick="SoundFX.speakJapanese('${v.kana}')" class="flex items-center justify-between bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-300 rounded-2xl p-3 text-left transition-colors">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">${v.emoji}</span>
+                <div>
+                  <div class="font-jp font-bold text-lg text-slate-800">${v.kanji}</div>
+                  <div class="text-xs font-semibold text-amber-600">${v.romaji} • <span class="text-slate-400">${v.pos}</span></div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-sm text-slate-700">${v.en}</div>
+                <div class="text-[11px] text-slate-400">🔊 Tap</div>
+              </div>
+            </button>
+          `).join('');
+
+          body.innerHTML = `
+            <div class="space-y-5">
+              <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5">
+                <h4 class="font-display font-bold text-amber-900 text-base">✏️ Building-Block Words for Your Own Answers</h4>
+                <p class="text-xs sm:text-sm text-amber-800 mt-0.5">Tap any word to hear it! Pick words that match your ideas and put them into your own sentences.</p>
+              </div>
+
+              <div>
+                <h5 class="font-display font-bold text-slate-700 text-sm sm:text-base mb-2.5 flex items-center gap-1.5">
+                  <span>🎯</span> New Year's Resolution Words (For Question #5)
+                </h5>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${renderWordCards(resWords)}
+                </div>
+              </div>
+
+              <div>
+                <h5 class="font-display font-bold text-slate-700 text-sm sm:text-base mb-2.5 flex items-center gap-1.5">
+                  <span>❄️</span> Winter Break Words (For Question #6)
+                </h5>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${renderWordCards(breakWords)}
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (tab === 'reading' && sec.passage) {
+          tabReading.className = 'px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-emerald-600 text-white';
+
+          body.innerHTML = `
+            <div class="space-y-3.5">
+              <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5">
+                <h4 class="font-display font-bold text-emerald-900 text-base">📜 Interactive Reading Story</h4>
+                <p class="text-xs sm:text-sm text-emerald-800 mt-0.5">Tap any paragraph to hear it read aloud in Japanese! Great for your 10x reading practice.</p>
+              </div>
+              ${sec.passage.map((p, idx) => `
+                <button onclick="SoundFX.speakJapanese('${p.speech}')" class="w-full text-left bg-slate-50 hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-300 rounded-2xl p-4 transition-colors space-y-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="font-jp font-bold text-base sm:text-lg text-slate-800 leading-relaxed">${p.jp}</div>
+                    <span class="text-lg shrink-0">🔊</span>
+                  </div>
+                  <div class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">${p.en}</div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          tabGrammar.className = 'px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-purple-600 text-white';
+
+          body.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4">
+                <h4 class="font-display font-bold text-purple-800 text-base mb-1">✨ The 4 Magic Endings (Na-Adjectives)</h4>
+                <p class="text-xs sm:text-sm text-purple-900">For <strong>しずか</strong> (quiet), <strong>きれい</strong> (pretty/clean), <strong>すき</strong> (like), <strong>きらい</strong> (dislike), and <strong>じょうず</strong> (good at), just swap the ending!</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${CONJUGATION_FORMS.map(f => `
+                  <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5">
+                    <div class="text-xs font-bold uppercase text-purple-600">${f.enLabel}</div>
+                    <div class="font-jp font-extrabold text-xl text-slate-800 mt-1">〜 ${f.endingJp}</div>
+                    <div class="text-xs font-semibold text-indigo-500">${f.endingRomaji}</div>
+                    <div class="text-xs text-slate-600 mt-1.5 font-medium">Example: しずか <strong>${f.endingJp}</strong> (${f.enTemplate({ en: 'quiet' })})</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         RESET MODAL
+         ----------------------------------------------------------------------- */
+      openResetModal() {
+        SoundFX.playClick();
+        document.getElementById('reset-modal').classList.remove('hidden');
+      },
+
+      closeResetModal() {
+        SoundFX.playClick();
+        document.getElementById('reset-modal').classList.add('hidden');
+      },
+
+      confirmReset() {
+        localStorage.removeItem(STORAGE_KEY);
+        this.state = {
+          xp: 0,
+          bestStreak: 0,
+          lessonsCompleted: 0,
+          sectionLessonsCompleted: {},
+          showRomaji: false,
+          romajiDefaultV2: true,
+          soundEnabled: true,
+          mastery: {}
+        };
+        this.closeResetModal();
+        this.updateHeaderUI();
+        this.renderHome();
+      }
+    };
+
+    // Start the app reliably across desktop browsers and mobile webviews
+    function startNihongoQuest() {
+      if (window.__nihongoQuestStarted) return;
+      window.__nihongoQuestStarted = true;
+      app.init();
+    }
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      startNihongoQuest();
+    } else {
+      window.addEventListener('DOMContentLoaded', startNihongoQuest);
+      window.addEventListener('load', startNihongoQuest);
+    }
+  </script>
+</body>
+</html>
