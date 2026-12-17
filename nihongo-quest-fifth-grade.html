@@ -85,6 +85,13 @@
       animation: streakPulse 0.6s ease-in-out 2;
     }
 
+    /* Drawing Canvas Touch Lock */
+    #writing-canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     /* Confetti canvas overlay */
     #confetti-canvas {
       position: fixed;
@@ -190,10 +197,13 @@
         </div>
       </div>
 
-      <!-- Action Buttons: Study Dojo & Grammar/Reading Guide -->
-      <div class="grid grid-cols-2 gap-3">
+      <!-- Action Buttons: Word Dictionary, Kanji Writing Dojo & Grammar/Reading Guide -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <button onclick="app.openStudyModal('vocab')" class="btn-3d bg-white hover:bg-sky-50 text-sky-700 font-display font-bold py-3.5 px-4 rounded-2xl border-2 border-sky-200 border-b-4 shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base">
           <span>📖</span> Word Dictionary
+        </button>
+        <button onclick="app.openStudyModal('kanji')" class="btn-3d bg-white hover:bg-emerald-50 text-emerald-700 font-display font-bold py-3.5 px-4 rounded-2xl border-2 border-emerald-200 border-b-4 shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base">
+          <span>✍️</span> Kanji Dojo
         </button>
         <button id="btn-secondary-study" onclick="app.openSecondaryStudy()" class="btn-3d bg-white hover:bg-purple-50 text-purple-700 font-display font-bold py-3.5 px-4 rounded-2xl border-2 border-purple-200 border-b-4 shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base">
           <span>🧩</span> Grammar Guide
@@ -312,6 +322,44 @@
           </div>
         </div>
 
+        <!-- Mode C: Interactive Kanji Writing Pad (Teach & Test!) -->
+        <div id="writing-area" class="hidden space-y-3.5 pt-1">
+          <!-- Mode & Stroke Progress Pills -->
+          <div class="flex items-center justify-between max-w-[290px] mx-auto gap-2">
+            <span id="writing-mode-pill" class="text-xs font-display font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 shrink-0">
+              🧠 Memory Test
+            </span>
+            <div id="writing-stroke-dots" class="flex items-center justify-end gap-1.5 flex-1 min-w-0">
+              <!-- Stroke progress dots or segmented bar injected by JS -->
+            </div>
+          </div>
+
+          <!-- Genkouyoushi Practice Square Canvas -->
+          <div class="flex justify-center">
+            <div id="writing-canvas-wrap" class="relative bg-amber-50/50 rounded-3xl border-4 border-indigo-200 shadow-inner p-1.5">
+              <canvas id="writing-canvas" width="276" height="276" class="rounded-2xl bg-white cursor-crosshair block"></canvas>
+            </div>
+          </div>
+
+          <!-- Live Stroke Coach Message -->
+          <p id="writing-coach-msg" class="text-center text-xs sm:text-sm font-bold text-slate-600 min-h-[20px]">
+            Draw Stroke 1 inside the box!
+          </p>
+
+          <!-- Writing Controls -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button id="btn-writing-animate" onclick="WritingPad.playDemoAnimation()" class="btn-3d bg-sky-50 hover:bg-sky-100 text-sky-700 font-display font-bold px-3.5 py-2 rounded-xl border-2 border-sky-300 border-b-4 text-xs sm:text-sm">
+              ▶ Watch Strokes
+            </button>
+            <button id="btn-writing-guide" onclick="WritingPad.toggleGuide()" class="btn-3d bg-amber-50 hover:bg-amber-100 text-amber-800 font-display font-bold px-3.5 py-2 rounded-xl border-2 border-amber-300 border-b-4 text-xs sm:text-sm">
+              👀 Show Guide
+            </button>
+            <button id="btn-writing-clear" onclick="WritingPad.resetCurrentAttempt()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-600 font-display font-bold px-3.5 py-2 rounded-xl border-2 border-slate-300 border-b-4 text-xs sm:text-sm">
+              ↺ Clear
+            </button>
+          </div>
+        </div>
+
         <!-- Feedback Banner -->
         <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-2 animate-pop">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -381,17 +429,20 @@
     <div class="bg-white rounded-3xl border-2 border-indigo-100 shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden animate-pop">
       <!-- Modal Header -->
       <div class="p-4 sm:p-5 bg-indigo-50 border-b-2 border-indigo-100 flex items-center justify-between gap-2">
-        <div class="flex flex-wrap gap-2">
-          <button id="tab-vocab" onclick="app.switchStudyTab('vocab')" class="px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-indigo-600 text-white">
+        <div class="flex flex-wrap gap-1.5 sm:gap-2">
+          <button id="tab-vocab" onclick="app.switchStudyTab('vocab')" class="px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-indigo-600 text-white">
             📖 Vocabulary
           </button>
-          <button id="tab-reading" onclick="app.switchStudyTab('reading')" class="hidden px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-emerald-600">
+          <button id="tab-kanji" onclick="app.switchStudyTab('kanji')" class="px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-emerald-700">
+            ✍️ Kanji Dojo
+          </button>
+          <button id="tab-reading" onclick="app.switchStudyTab('reading')" class="hidden px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-teal-600">
             📜 Reading Story
           </button>
-          <button id="tab-writing" onclick="app.switchStudyTab('writing')" class="hidden px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-amber-600">
+          <button id="tab-writing" onclick="app.switchStudyTab('writing')" class="hidden px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-amber-600">
             ✏️ Writing Words
           </button>
-          <button id="tab-grammar" onclick="app.switchStudyTab('grammar')" class="px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-purple-600">
+          <button id="tab-grammar" onclick="app.switchStudyTab('grammar')" class="px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-purple-600">
             🧩 Grammar Guide
           </button>
         </div>
@@ -588,6 +639,173 @@
       }
     ];
 
+    //8 Core Kanji from the Dec 14 Homework (先生・英語・好き・お母さん・お父さん・大好き)
+    const WEEK1_KANJI = [
+      {
+        id: 'w1_k_sen',
+        char: '先',
+        wordJp: '先生',
+        maskedWord: '【 ？ 】生',
+        kana: 'せんせい',
+        readingLabel: 'せん / さき',
+        romaji: 'sensei',
+        en: 'Teacher (ahead / previous)',
+        emoji: '👩‍🏫',
+        tip: '1: Short left slant ノ. 2: Upper bar. 3: Center vertical stopping at the wide bar. 4: Wide bar. 5: Left leg ノ. 6: Right leg 乚!',
+        strokes: [
+          [[34, 18], [24, 38]],
+          [[31, 30], [72, 30]],
+          [[52, 13], [52, 48]],
+          [[15, 49], [86, 49]],
+          [[42, 51], [36, 71], [20, 88]],
+          [[60, 51], [60, 80], [65, 85], [83, 85], [86, 76]]
+        ]
+      },
+      {
+        id: 'w1_k_sei',
+        char: '生',
+        wordJp: '先生',
+        maskedWord: '先【 ？ 】',
+        kana: 'せんせい',
+        readingLabel: 'せい / い(きる)',
+        romaji: 'sensei',
+        en: 'Teacher (life / birth)',
+        emoji: '🌱',
+        tip: 'Kakijun secret: Draw the tall center vertical line as Stroke 3 — BEFORE the middle (#4) and bottom (#5) horizontal bars!',
+        strokes: [
+          [[33, 20], [22, 43]],
+          [[30, 34], [75, 34]],
+          [[52, 14], [52, 84]],
+          [[28, 58], [74, 58]],
+          [[15, 85], [87, 85]]
+        ]
+      },
+      {
+        id: 'w1_k_ei',
+        char: '英',
+        wordJp: '英語',
+        maskedWord: '【 ？ 】語',
+        kana: 'えいご',
+        readingLabel: 'えい',
+        romaji: 'eigo',
+        en: 'English',
+        emoji: '📚',
+        tip: 'Top grass crown 艹 first (1: bar, 2: left tick, 3: right tick), then inner box (4–5), wide bar (6), center sweep left (7), right leg (8)!',
+        strokes: [
+          [[18, 25], [82, 25]],
+          [[37, 14], [37, 34]],
+          [[64, 14], [64, 34]],
+          [[30, 42], [32, 59]],
+          [[31, 42], [70, 42], [68, 59]],
+          [[15, 60], [86, 60]],
+          [[50, 33], [49, 60], [39, 77], [19, 90]],
+          [[52, 60], [67, 76], [84, 89]]
+        ]
+      },
+      {
+        id: 'w1_k_go',
+        char: '語',
+        wordJp: '英語',
+        maskedWord: '英【 ？ 】',
+        kana: 'えいご',
+        readingLabel: 'ご / かた(る)',
+        romaji: 'eigo',
+        en: 'Language / Word (English)',
+        emoji: '🗣️',
+        tip: 'Left 言 (7 strokes: dot, wide bar, 2 short bars, 口), then top-right 五 (4 strokes: bar, slant down, bent corner, wide bar), then bottom-right 口 (3 strokes)!',
+        strokes: [
+          [[24, 15], [31, 23]],
+          [[12, 31], [42, 31]],
+          [[17, 44], [38, 44]],
+          [[17, 56], [38, 56]],
+          [[17, 68], [17, 86]],
+          [[17, 68], [38, 68], [38, 85]],
+          [[18, 85], [38, 85]],
+          [[50, 20], [84, 20]],
+          [[65, 21], [58, 53]],
+          [[51, 36], [80, 36], [77, 53]],
+          [[45, 54], [90, 54]],
+          [[53, 66], [53, 87]],
+          [[53, 66], [83, 66], [83, 86]],
+          [[54, 86], [83, 86]]
+        ]
+      },
+      {
+        id: 'w1_k_suki',
+        char: '好',
+        wordJp: '好き',
+        maskedWord: '【 ？ 】き',
+        kana: 'すき',
+        readingLabel: 'す(き) / この(む)',
+        romaji: 'suki',
+        en: 'Like / Favorite',
+        emoji: '❤️',
+        tip: 'Left 女 (1: bent く, 2: sweep down-left, 3: crossbar) + Right 子 (4: top フ hook, 5: vertical stem, 6: horizontal bar)!',
+        strokes: [
+          [[30, 17], [21, 53], [41, 71]],
+          [[41, 36], [33, 62], [16, 83]],
+          [[13, 44], [45, 39]],
+          [[52, 23], [81, 23], [67, 40]],
+          [[67, 40], [69, 64], [67, 85], [59, 80]],
+          [[47, 53], [90, 53]]
+        ]
+      },
+      {
+        id: 'w1_k_haha',
+        char: '母',
+        wordJp: 'お母さん',
+        maskedWord: 'お【 ？ 】さん',
+        kana: 'おかあさん',
+        readingLabel: 'かあ / はは',
+        romaji: 'okaasan',
+        en: 'Mom / Mother',
+        emoji: '👩',
+        tip: 'Kakijun secret: 1: Left-down & bottom ∟. 2: Top-right & down. 3: Upper dot. 4: Lower dot. 5: Long horizontal bar LAST!',
+        strokes: [
+          [[29, 21], [23, 69], [74, 74]],
+          [[29, 21], [73, 21], [68, 86], [59, 80]],
+          [[45, 31], [53, 41]],
+          [[43, 55], [51, 65]],
+          [[13, 48], [88, 48]]
+        ]
+      },
+      {
+        id: 'w1_k_chichi',
+        char: '父',
+        wordJp: 'お父さん',
+        maskedWord: 'お【 ？ 】さん',
+        kana: 'おとうさん',
+        readingLabel: 'とう / ちち',
+        romaji: 'otousan',
+        en: 'Dad / Father',
+        emoji: '👨',
+        tip: '1: Top-left slant down-left. 2: Top-right slant down-right. 3: Long sweep down-left. 4: Long sweep down-right!',
+        strokes: [
+          [[37, 20], [20, 41]],
+          [[63, 20], [81, 40]],
+          [[65, 38], [48, 66], [20, 87]],
+          [[34, 41], [55, 67], [83, 87]]
+        ]
+      },
+      {
+        id: 'w1_k_dai',
+        char: '大',
+        wordJp: '大好き',
+        maskedWord: '【 ？ 】好き',
+        kana: 'だいすき',
+        readingLabel: 'だい / おお(きい)',
+        romaji: 'daisuki',
+        en: 'Big / Really like',
+        emoji: '💖',
+        tip: '1: Horizontal bar left to right. 2: Center sweep from top curving down-left. 3: Right leg sweeping down-right!',
+        strokes: [
+          [[18, 41], [82, 41]],
+          [[50, 15], [47, 52], [35, 74], [17, 88]],
+          [[50, 44], [66, 69], [85, 88]]
+        ]
+      }
+    ];
+
     const LESSON_NODES = [
       {
         num: 1,
@@ -618,8 +836,17 @@
       },
       {
         num: 4,
-        title: 'Lesson 4: Master Mix',
-        subtitle: '30% New/Review + 70% Familiar • All Kanji, Adjectives & Past-Negative!',
+        title: 'Lesson 4: Kanji Writing Lab (Teach & Test!)',
+        subtitle: 'Draw 先生・英語・好き・母・父・大! Test memory or learn strokes!',
+        icon: '✍️',
+        color: 'from-teal-400 to-emerald-600',
+        border: 'border-emerald-800',
+        mode: 'kanji_writing'
+      },
+      {
+        num: 5,
+        title: 'Lesson 5: Master Mix',
+        subtitle: '30% New/Review + 70% Familiar • Vocab, Kanji Writing & Adjectives!',
         icon: '🐉',
         color: 'from-amber-400 to-orange-500',
         border: 'border-orange-700',
@@ -886,6 +1113,258 @@
       { id: 'w2_wr_tsukuru', kanji: 'つくる', kana: 'つくる', romaji: 'tsukuru', en: 'To make / cook', emoji: '🍳', topic: 'winter_break', pos: 'Verb', isKanji: false }
     ];
 
+    // 12 Key Elementary Kanji from the Dec 16 お正月 Reading & Questions 1–6
+    const WEEK2_KANJI = [
+      {
+        id: 'w2_k_shou',
+        char: '正',
+        wordJp: 'お正月',
+        maskedWord: 'お【 ？ 】月',
+        kana: 'おしょうがつ',
+        readingLabel: 'しょう / ただ(しい)',
+        romaji: 'oshougatsu',
+        en: 'New Year (correct / right)',
+        emoji: '🎍',
+        tip: '1: Top bar. 2: Center vertical down. 3: Short right middle bar. 4: Short left vertical. 5: Wide bottom bar!',
+        strokes: [
+          [[23, 21], [78, 21]],
+          [[52, 22], [52, 83]],
+          [[53, 51], [76, 51]],
+          [[30, 50], [30, 83]],
+          [[15, 84], [86, 84]]
+        ]
+      },
+      {
+        id: 'w2_k_gatsu',
+        char: '月',
+        wordJp: 'お正月',
+        maskedWord: 'お正【 ？ 】',
+        kana: 'おしょうがつ',
+        readingLabel: 'がつ / つき',
+        romaji: 'oshougatsu',
+        en: 'Month / Moon (New Year)',
+        emoji: '🌙',
+        tip: '1: Left vertical sweeping left at bottom. 2: Top across + tall right vertical down. 3: Upper inner bar. 4: Lower inner bar!',
+        strokes: [
+          [[33, 17], [33, 60], [27, 77], [19, 89]],
+          [[33, 17], [69, 17], [69, 85], [60, 80]],
+          [[34, 40], [68, 40]],
+          [[33, 60], [68, 60]]
+        ]
+      },
+      {
+        id: 'w2_k_shin',
+        char: '新',
+        wordJp: '新年',
+        maskedWord: '【 ？ 】年',
+        kana: 'しんねん',
+        readingLabel: 'しん / あたら(しい)',
+        romaji: 'shinnen',
+        en: 'New (New Year)',
+        emoji: '🌅',
+        tip: 'Left 立 (1–5) + lower-left tree 朩 (6: bar, 7: vertical, 8: left sweep, 9: right tick), then right axe 斤 (10: top ノ right-to-left, 11: left curve, 12: bar, 13: vertical)!',
+        strokes: [
+          [[32, 13], [32, 23]],
+          [[15, 25], [48, 25]],
+          [[22, 28], [26, 42]],
+          [[41, 27], [36, 42]],
+          [[12, 44], [50, 44]],
+          [[14, 59], [48, 59]],
+          [[32, 45], [32, 89]],
+          [[31, 60], [15, 81]],
+          [[35, 64], [46, 74]],
+          [[81, 16], [58, 27]],
+          [[57, 27], [56, 58], [49, 82]],
+          [[58, 45], [89, 45]],
+          [[75, 46], [75, 90]]
+        ]
+      },
+      {
+        id: 'w2_k_nen',
+        char: '年',
+        wordJp: '今年・新年',
+        maskedWord: '今【 ？ 】',
+        kana: 'ことし',
+        readingLabel: 'ねん / とし',
+        romaji: 'kotoshi',
+        en: 'Year (This year / New Year)',
+        emoji: '🗓️',
+        tip: 'Kakijun secret: 1: Left slant ノ. 2: Top bar. 3: Middle bar. 4: Short left vertical. 5: Wide lower bar. 6: Tall center vertical LAST!',
+        strokes: [
+          [[36, 13], [20, 36]],
+          [[33, 25], [77, 25]],
+          [[27, 44], [75, 44]],
+          [[30, 44], [30, 64]],
+          [[14, 65], [87, 65]],
+          [[55, 25], [55, 91]]
+        ]
+      },
+      {
+        id: 'w2_k_ie',
+        char: '家',
+        wordJp: '家の外・家族',
+        maskedWord: '【 ？ 】の外',
+        kana: 'いえのそと',
+        readingLabel: 'いえ / か',
+        romaji: 'ie no soto',
+        en: 'House / Family',
+        emoji: '🏠',
+        tip: 'Roof 宀 (1: top dot, 2: left drop, 3: roof across + hook), then 4: bar, 5: left sweep, 6: curved spine, 7–8: two left ribs, 9: right ノ, 10: right sweep!',
+        strokes: [
+          [[50, 11], [50, 22]],
+          [[22, 23], [19, 37]],
+          [[22, 24], [80, 24], [73, 35]],
+          [[31, 38], [69, 38]],
+          [[48, 39], [23, 57]],
+          [[42, 47], [55, 62], [54, 82], [48, 90], [40, 85]],
+          [[47, 54], [22, 71]],
+          [[51, 65], [21, 86]],
+          [[76, 47], [58, 60]],
+          [[54, 60], [70, 75], [86, 86]]
+        ]
+      },
+      {
+        id: 'w2_k_soto',
+        char: '外',
+        wordJp: '家の外',
+        maskedWord: '家の【 ？ 】',
+        kana: 'いえのそと',
+        readingLabel: 'そと / がい',
+        romaji: 'ie no soto',
+        en: 'Outside',
+        emoji: '🏡',
+        tip: 'Left 夕 (1: short slant, 2: across & curve down-left, 3: inner tick) + Right 卜 (4: tall vertical, 5: side tick)!',
+        strokes: [
+          [[33, 18], [16, 48]],
+          [[31, 29], [51, 29], [41, 60], [18, 86]],
+          [[25, 48], [37, 58]],
+          [[66, 14], [66, 89]],
+          [[67, 46], [87, 62]]
+        ]
+      },
+      {
+        id: 'w2_k_take',
+        char: '竹',
+        wordJp: '竹',
+        maskedWord: '【 ？ 】',
+        kana: 'たけ',
+        readingLabel: 'たけ',
+        romaji: 'take',
+        en: 'Bamboo',
+        emoji: '🎋',
+        tip: 'Two matching bamboo stalks! Left stalk (1: slant, 2: bar, 3: vertical) then Right stalk (4: slant, 5: bar, 6: vertical with hook)!',
+        strokes: [
+          [[29, 16], [15, 42]],
+          [[25, 31], [47, 31]],
+          [[34, 32], [34, 87]],
+          [[64, 15], [51, 41]],
+          [[60, 30], [87, 30]],
+          [[72, 31], [72, 87], [64, 82]]
+        ]
+      },
+      {
+        id: 'w2_k_jin',
+        char: '神',
+        wordJp: '神社',
+        maskedWord: '【 ？ 】社',
+        kana: 'じんじゃ',
+        readingLabel: 'じん / かみ',
+        romaji: 'jinja',
+        en: 'Shrine / Spirit',
+        emoji: '⛩️',
+        tip: 'Left altar 礻 (1: dot, 2: フ sweep, 3: vertical, 4: side tick), then right 申 box (5–8) and tall piercing center vertical (#9) LAST!',
+        strokes: [
+          [[25, 15], [33, 24]],
+          [[14, 35], [41, 35], [15, 65]],
+          [[30, 51], [30, 89]],
+          [[32, 54], [43, 64]],
+          [[50, 30], [50, 66]],
+          [[50, 30], [85, 30], [85, 66]],
+          [[51, 47], [84, 47]],
+          [[51, 65], [84, 65]],
+          [[67, 14], [67, 91]]
+        ]
+      },
+      {
+        id: 'w2_k_sha',
+        char: '社',
+        wordJp: '神社',
+        maskedWord: '神【 ？ 】',
+        kana: 'じんじゃ',
+        readingLabel: 'しゃ / じゃ',
+        romaji: 'jinja',
+        en: 'Shrine / Company',
+        emoji: '🙏',
+        tip: 'Left altar 礻 (1: dot, 2: フ sweep, 3: vertical, 4: side tick) + Right earth 土 (5: middle bar, 6: vertical, 7: bottom bar)!',
+        strokes: [
+          [[26, 15], [34, 24]],
+          [[14, 35], [42, 35], [15, 65]],
+          [[31, 51], [31, 89]],
+          [[33, 54], [44, 64]],
+          [[50, 50], [84, 50]],
+          [[67, 22], [67, 83]],
+          [[45, 84], [90, 84]]
+        ]
+      },
+      {
+        id: 'w2_k_ima',
+        char: '今',
+        wordJp: '今年',
+        maskedWord: '【 ？ 】年',
+        kana: 'ことし',
+        readingLabel: 'いま / こ(とし)',
+        romaji: 'kotoshi',
+        en: 'Now / This (year)',
+        emoji: '⏰',
+        tip: '1: Roof left sweep. 2: Roof right sweep. 3: Short inner bar. 4: Lower bar bending down-left フ!',
+        strokes: [
+          [[50, 15], [33, 36], [14, 53]],
+          [[50, 15], [68, 36], [87, 52]],
+          [[36, 48], [64, 48]],
+          [[28, 64], [73, 64], [53, 89]]
+        ]
+      },
+      {
+        id: 'w2_k_fuyu',
+        char: '冬',
+        wordJp: '冬休み',
+        maskedWord: '【 ？ 】休み',
+        kana: 'ふゆやすみ',
+        readingLabel: 'ふゆ',
+        romaji: 'fuyuyasumi',
+        en: 'Winter',
+        emoji: '❄️',
+        tip: '1: Top-left slant. 2: Across & long sweep down-left. 3: Crossing sweep down-right. 4–5: Two icy winter ticks at the bottom!',
+        strokes: [
+          [[44, 15], [24, 42]],
+          [[42, 24], [68, 24], [47, 51], [17, 70]],
+          [[36, 33], [61, 53], [86, 68]],
+          [[44, 65], [56, 74]],
+          [[39, 80], [59, 91]]
+        ]
+      },
+      {
+        id: 'w2_k_yasu',
+        char: '休',
+        wordJp: '冬休み',
+        maskedWord: '冬【 ？ 】み',
+        kana: 'ふゆやすみ',
+        readingLabel: 'やす(み) / きゅう',
+        romaji: 'fuyuyasumi',
+        en: 'Rest / Break (person resting by a tree!)',
+        emoji: '🛋️',
+        tip: 'Person 亻 resting next to a Tree 木! 1–2: Left person 亻. 3: Tree bar. 4: Tree trunk vertical. 5: Left branch. 6: Right branch!',
+        strokes: [
+          [[34, 16], [14, 54]],
+          [[26, 38], [26, 89]],
+          [[40, 39], [86, 39]],
+          [[62, 15], [62, 89]],
+          [[61, 40], [47, 63], [35, 79]],
+          [[63, 40], [76, 63], [89, 79]]
+        ]
+      }
+    ];
+
     const WEEK2_LESSONS = [
       {
         num: 1,
@@ -916,8 +1395,17 @@
       },
       {
         num: 4,
-        title: 'Lesson 4: Oshougatsu Master Mix',
-        subtitle: '30% New/Review + 70% Familiar • Full Story, Vocab & Past Review!',
+        title: 'Lesson 4: Kanji Writing Lab (Teach & Test!)',
+        subtitle: 'Draw 正・月・新・年・神社・冬休み! Test memory or learn strokes!',
+        icon: '✍️',
+        color: 'from-teal-400 to-emerald-600',
+        border: 'border-emerald-800',
+        mode: 'kanji_writing'
+      },
+      {
+        num: 5,
+        title: 'Lesson 5: Oshougatsu Master Mix',
+        subtitle: '30% New/Review + 70% Familiar • Story, Kanji Writing & Past Review!',
         icon: '🐉',
         color: 'from-indigo-400 to-purple-600',
         border: 'border-purple-800',
@@ -934,6 +1422,7 @@
         subtitle: '5th Grade • Kanji & Na-Adjectives',
         type: 'grammar',
         vocab: VOCAB_DATA,
+        kanjiChars: WEEK1_KANJI,
         grammar: GRAMMAR_ITEMS,
         readingQs: [],
         sentences: SENTENCE_CHALLENGES,
@@ -948,6 +1437,7 @@
         subtitle: '5th Grade • お正月 Reading & Qs',
         type: 'reading',
         vocab: WEEK2_VOCAB,
+        kanjiChars: WEEK2_KANJI,
         grammar: [],
         readingQs: WEEK2_READING_QS,
         sentences: WEEK2_SENTENCES,
@@ -987,6 +1477,12 @@
       playClick() {
         if (!this.ensureReady()) return;
         this.synth.triggerAttackRelease('C5', '32n');
+      },
+
+      playStrokePop(strokeIndex = 0) {
+        if (!this.ensureReady()) return;
+        const scale = ['C5', 'D5', 'E5', 'G5', 'A5'];
+        this.synth.triggerAttackRelease(scale[strokeIndex % scale.length], '16n');
       },
 
       playCorrect() {
@@ -1108,6 +1604,573 @@
     };
 
     /* =========================================================================
+       3B. INTERACTIVE KANJI WRITING PAD (TEACH & TEST STROKE ENGINE)
+           - Supports Touch, Stylus & Mouse via Pointer Events (3–14 stroke Kanji!)
+           - "Memory Test" (no ghost outline) tests if student already knows it!
+           - "Guided Trace" teaches stroke order & auto-activates after 2 slips!
+       ========================================================================= */
+
+    const WritingPad = {
+      canvas: null,
+      ctx: null,
+      size: 276,
+      dpr: 1,
+      boundEvents: false,
+
+      charObj: null,
+      strokeIndex: 0,
+      completedStrokes: [],
+      currentPoints: [],
+      isDrawing: false,
+      activePointerId: null,
+      showGuide: false,
+      usedGuide: false,
+      wrongTriesOnStroke: 0,
+      totalWrongStrokes: 0,
+      finished: false,
+      animating: false,
+      animFrameId: null,
+      onCompleteCallback: null,
+
+      init() {
+        this.canvas = document.getElementById('writing-canvas');
+        if (!this.canvas) return;
+        this.ctx = this.canvas.getContext('2d');
+        this.setupResolution();
+
+        if (!this.boundEvents) {
+          this.boundEvents = true;
+          this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
+          this.canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
+          window.addEventListener('pointerup', (e) => this.onPointerUp(e));
+          window.addEventListener('pointercancel', (e) => this.onPointerUp(e));
+        }
+      },
+
+      setupResolution() {
+        if (!this.canvas) return;
+        this.dpr = window.devicePixelRatio || 1;
+        this.canvas.width = this.size * this.dpr;
+        this.canvas.height = this.size * this.dpr;
+        this.canvas.style.width = `${this.size}px`;
+        this.canvas.style.height = `${this.size}px`;
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      },
+
+      loadCharacter(charObj, startGuided, onComplete) {
+        this.init();
+        this.stopAnimation();
+        this.charObj = charObj;
+        this.strokeIndex = 0;
+        this.completedStrokes = [];
+        this.currentPoints = [];
+        this.isDrawing = false;
+        this.activePointerId = null;
+        this.showGuide = !!startGuided;
+        this.usedGuide = !!startGuided;
+        this.wrongTriesOnStroke = 0;
+        this.totalWrongStrokes = 0;
+        this.finished = false;
+        this.onCompleteCallback = onComplete;
+
+        this.updateUI();
+        this.setCoachMessage(
+          this.showGuide
+            ? `Start at the green dot (1) and follow the dashed line!`
+            : `Can you write this Kanji from memory? (${charObj.strokes.length} strokes)`,
+          'neutral'
+        );
+        this.redraw();
+      },
+
+      stopAnimation() {
+        if (this.animFrameId) {
+          cancelAnimationFrame(this.animFrameId);
+          this.animFrameId = null;
+        }
+        this.animating = false;
+      },
+
+      getNormCoords(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        return [Math.max(0, Math.min(100, x)), Math.max(0, Math.min(100, y))];
+      },
+
+      onPointerDown(e) {
+        if (this.isDrawing || this.finished || this.animating || !this.charObj) return;
+        e.preventDefault();
+        this.activePointerId = e.pointerId;
+        try {
+          this.canvas.setPointerCapture(e.pointerId);
+        } catch (_) {}
+        this.isDrawing = true;
+        this.currentPoints = [this.getNormCoords(e)];
+        this.redraw();
+      },
+
+      onPointerMove(e) {
+        if (!this.isDrawing || e.pointerId !== this.activePointerId || this.finished || this.animating) return;
+        e.preventDefault();
+        const pt = this.getNormCoords(e);
+        const last = this.currentPoints[this.currentPoints.length - 1];
+        const dx = pt[0] - last[0];
+        const dy = pt[1] - last[1];
+        if (dx * dx + dy * dy >= 1.1) {
+          this.currentPoints.push(pt);
+          this.redraw();
+        }
+      },
+
+      onPointerUp(e) {
+        if (!this.isDrawing || (this.activePointerId !== null && e.pointerId !== this.activePointerId)) return;
+        this.isDrawing = false;
+        this.activePointerId = null;
+        if (this.finished || this.animating || !this.charObj) return;
+
+        const pts = this.currentPoints;
+        this.currentPoints = [];
+
+        const expectedStroke = this.charObj.strokes[this.strokeIndex];
+        const rLen = this.polylineLength(expectedStroke);
+        const userLen = this.polylineLength(pts);
+        const minTapLen = rLen <= 16 ? 3.2 : 5.5;
+
+        if (pts.length < 2 || userLen < minTapLen) {
+          this.redraw();
+          return;
+        }
+
+        const result = this.evaluateStroke(pts, expectedStroke);
+
+        if (result.ok) {
+          SoundFX.playStrokePop(this.strokeIndex);
+          this.completedStrokes.push(pts);
+          this.strokeIndex += 1;
+          this.wrongTriesOnStroke = 0;
+          this.updateUI();
+          this.redraw();
+
+          if (this.strokeIndex >= this.charObj.strokes.length) {
+            this.finished = true;
+            const allowedSlips = this.charObj.strokes.length >= 9 ? 2 : 1;
+            const passedMemoryFirstTry = !this.usedGuide && this.totalWrongStrokes <= allowedSlips;
+            this.setCoachMessage(
+              passedMemoryFirstTry
+                ? `🌟 Awesome memory! You wrote 「${this.charObj.char}」 all by yourself!`
+                : `✨ Great job writing 「${this.charObj.char}」! Next we'll test it from memory!`,
+              'success'
+            );
+            if (this.onCompleteCallback) {
+              this.onCompleteCallback(passedMemoryFirstTry, this.usedGuide);
+            }
+          } else {
+            this.setCoachMessage(
+              `Nice! Now draw Stroke ${this.strokeIndex + 1} of ${this.charObj.strokes.length}.`,
+              'success'
+            );
+          }
+        } else {
+          SoundFX.playWrong();
+          this.wrongTriesOnStroke += 1;
+          this.totalWrongStrokes += 1;
+
+          const wrap = document.getElementById('writing-canvas-wrap');
+          wrap.classList.remove('animate-shake');
+          void wrap.offsetWidth;
+          wrap.classList.add('animate-shake');
+
+          if (!this.showGuide && this.wrongTriesOnStroke >= 2) {
+            this.showGuide = true;
+            this.usedGuide = true;
+            this.updateUI();
+            this.setCoachMessage(
+              `Let's learn it together! Trace from the green dot (${this.strokeIndex + 1}) along the guide.`,
+              'hint'
+            );
+          } else {
+            this.setCoachMessage(result.hint, 'error');
+          }
+          this.redraw();
+        }
+      },
+
+      polylineLength(pts) {
+        let len = 0;
+        for (let i = 1; i < pts.length; i++) {
+          len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        }
+        return len;
+      },
+
+      resample(pts, n = 24) {
+        if (pts.length === 0) return [];
+        if (pts.length === 1) return Array(n).fill(pts[0]);
+        const total = this.polylineLength(pts);
+        if (total < 1e-5) return Array(n).fill(pts[0]);
+
+        const step = total / (n - 1);
+        const out = [pts[0]];
+        let distAcc = 0;
+        let curr = pts[0];
+        let idx = 1;
+
+        while (out.length < n && idx < pts.length) {
+          const next = pts[idx];
+          const seg = Math.hypot(next[0] - curr[0], next[1] - curr[1]);
+          if (distAcc + seg >= step) {
+            const t = (step - distAcc) / seg;
+            curr = [curr[0] + t * (next[0] - curr[0]), curr[1] + t * (next[1] - curr[1])];
+            out.push(curr);
+            distAcc = 0;
+          } else {
+            distAcc += seg;
+            curr = next;
+            idx++;
+          }
+        }
+        while (out.length < n) out.push(pts[pts.length - 1]);
+        return out;
+      },
+
+      centroid(pts) {
+        let sx = 0, sy = 0;
+        pts.forEach(p => { sx += p[0]; sy += p[1]; });
+        return [sx / pts.length, sy / pts.length];
+      },
+
+      evaluateStroke(userRaw, refRaw) {
+        const N = 24;
+        const u = this.resample(userRaw, N);
+        const r = this.resample(refRaw, N);
+
+        const uLen = this.polylineLength(userRaw);
+        const rLen = this.polylineLength(refRaw);
+        const isShortDot = rLen <= 17;
+
+        const uVec = [u[N - 1][0] - u[0][0], u[N - 1][1] - u[0][1]];
+        const rVec = [r[N - 1][0] - r[0][0], r[N - 1][1] - r[0][1]];
+        const uMag = Math.hypot(uVec[0], uVec[1]) || 1;
+        const rMag = Math.hypot(rVec[0], rVec[1]) || 1;
+        const cosSim = (uVec[0] * rVec[0] + uVec[1] * rVec[1]) / (uMag * rMag);
+
+        const rRev = [...r].reverse();
+        let revDist = 0, rawDist = 0;
+        for (let i = 0; i < N; i++) {
+          revDist += Math.hypot(u[i][0] - rRev[i][0], u[i][1] - rRev[i][1]);
+          rawDist += Math.hypot(u[i][0] - r[i][0], u[i][1] - r[i][1]);
+        }
+        revDist /= N;
+        rawDist /= N;
+
+        if (!isShortDot && cosSim < -0.25 && revDist < rawDist * 0.85) {
+          return {
+            ok: false,
+            hint: `Opposite direction! Draw Stroke ${this.strokeIndex + 1} the other way around.`
+          };
+        }
+
+        const minRatio = isShortDot ? 0.28 : (rLen < 34 ? 0.42 : 0.52);
+        const maxRatio = isShortDot ? 2.9 : (rLen < 34 ? 2.3 : 1.85);
+        if (uLen < rLen * minRatio) {
+          return {
+            ok: false,
+            hint: refRaw.length > 2
+              ? `Keep going around the corner! Draw all of Stroke ${this.strokeIndex + 1} in one motion.`
+              : `Make Stroke ${this.strokeIndex + 1} a little longer!`
+          };
+        }
+        if (uLen > rLen * maxRatio) {
+          return {
+            ok: false,
+            hint: `Too long for Stroke ${this.strokeIndex + 1} — try a shorter stroke!`
+          };
+        }
+
+        const uCent = this.centroid(u);
+        const rCent = this.centroid(r);
+        const maxShift = this.showGuide ? 11 : 17;
+        const shiftX = Math.max(-maxShift, Math.min(maxShift, rCent[0] - uCent[0]));
+        const shiftY = Math.max(-maxShift, Math.min(maxShift, rCent[1] - uCent[1]));
+
+        let shiftedDist = 0;
+        let maxPtDist = 0;
+        for (let i = 0; i < N; i++) {
+          const d = Math.hypot((u[i][0] + shiftX) - r[i][0], (u[i][1] + shiftY) - r[i][1]);
+          shiftedDist += d;
+          if (d > maxPtDist) maxPtDist = d;
+        }
+        shiftedDist /= N;
+
+        const startDist = Math.hypot((u[0][0] + shiftX) - r[0][0], (u[0][1] + shiftY) - r[0][1]);
+        const endDist = Math.hypot((u[N - 1][0] + shiftX) - r[N - 1][0], (u[N - 1][1] + shiftY) - r[N - 1][1]);
+
+        const minCos = isShortDot ? 0.12 : 0.35;
+        const avgLimit = this.showGuide ? 18.5 : 21.5;
+        const endLimit = this.showGuide ? 26 : 30;
+
+        if (cosSim >= minCos && shiftedDist <= avgLimit && startDist <= endLimit && endDist <= endLimit && maxPtDist <= 35) {
+          return { ok: true };
+        }
+
+        return {
+          ok: false,
+          hint: this.showGuide
+            ? `Start at the green dot (${this.strokeIndex + 1}) and follow the dashed guide!`
+            : `Not quite Stroke ${this.strokeIndex + 1} — try again or tap "👀 Show Guide"!`
+        };
+      },
+
+      toggleGuide() {
+        if (this.finished || !this.charObj) return;
+        SoundFX.playClick();
+        this.showGuide = !this.showGuide;
+        if (this.showGuide) {
+          this.usedGuide = true;
+          this.setCoachMessage(`Follow the green dot (${this.strokeIndex + 1})! ${this.charObj.tip}`, 'hint');
+        } else {
+          this.setCoachMessage(`Guide hidden — draw Stroke ${this.strokeIndex + 1}!`, 'neutral');
+        }
+        this.updateUI();
+        this.redraw();
+      },
+
+      resetCurrentAttempt() {
+        if (this.finished || !this.charObj) return;
+        SoundFX.playClick();
+        this.stopAnimation();
+        this.strokeIndex = 0;
+        this.completedStrokes = [];
+        this.currentPoints = [];
+        this.wrongTriesOnStroke = 0;
+        this.updateUI();
+        this.setCoachMessage(`Canvas cleared! Start with Stroke 1.`, 'neutral');
+        this.redraw();
+      },
+
+      playDemoAnimation() {
+        if (this.finished || !this.charObj) return;
+        SoundFX.playClick();
+        this.stopAnimation();
+        this.usedGuide = true;
+        this.showGuide = true;
+        this.updateUI();
+        SoundFX.speakJapanese(this.charObj.kana);
+
+        const ptsPerStroke = this.charObj.strokes.length >= 10 ? 18 : 26;
+        const strokes = this.charObj.strokes.map(s => this.resample(s, ptsPerStroke));
+        const inkW = this.getInkWidth();
+        let sIdx = 0;
+        let ptIdx = 1;
+        this.animating = true;
+        this.setCoachMessage(`Watching stroke order for 「${this.charObj.char}」 (${this.charObj.strokes.length} strokes)...`, 'hint');
+
+        const step = () => {
+          if (!this.animating) return;
+          this.redraw();
+
+          const ctx = this.ctx;
+          const scale = this.size / 100;
+
+          for (let i = 0; i < sIdx; i++) {
+            this.drawSmoothPath(ctx, strokes[i], scale, '#0ea5e9', inkW);
+          }
+          const partial = strokes[sIdx].slice(0, ptIdx + 1);
+          this.drawSmoothPath(ctx, partial, scale, '#f59e0b', inkW + 1);
+
+          const tip = partial[partial.length - 1];
+          ctx.beginPath();
+          ctx.arc(tip[0] * scale, tip[1] * scale, 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fill();
+
+          ptIdx += 1;
+          if (ptIdx >= strokes[sIdx].length) {
+            sIdx += 1;
+            ptIdx = 1;
+          }
+
+          if (sIdx < strokes.length) {
+            this.animFrameId = requestAnimationFrame(step);
+          } else {
+            setTimeout(() => {
+              this.animating = false;
+              this.setCoachMessage(`Your turn! Trace Stroke ${this.strokeIndex + 1} starting at the green dot.`, 'hint');
+              this.redraw();
+            }, 420);
+          }
+        };
+
+        this.animFrameId = requestAnimationFrame(step);
+      },
+
+      getInkWidth() {
+        if (!this.charObj) return 10;
+        return this.charObj.strokes.length >= 9 ? 8.5 : 10.5;
+      },
+
+      updateUI() {
+        if (!this.charObj) return;
+        const modePill = document.getElementById('writing-mode-pill');
+        const guideBtn = document.getElementById('btn-writing-guide');
+        const dotsEl = document.getElementById('writing-stroke-dots');
+
+        if (!this.usedGuide) {
+          modePill.textContent = '🧠 Memory Test';
+          modePill.className = 'text-xs font-display font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 shrink-0';
+        } else {
+          modePill.textContent = '👀 Guided Trace';
+          modePill.className = 'text-xs font-display font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 shrink-0';
+        }
+
+        guideBtn.textContent = this.showGuide ? '🙈 Hide Guide' : '👀 Show Guide';
+
+        const total = this.charObj.strokes.length;
+        if (total <= 7) {
+          dotsEl.innerHTML = Array.from({ length: total }, (_, i) => {
+            if (i < this.strokeIndex) {
+              return `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white font-display font-bold text-xs flex items-center justify-center shadow-sm">✓</span>`;
+            }
+            if (i === this.strokeIndex) {
+              return `<span class="w-6 h-6 rounded-full bg-indigo-100 border-2 border-indigo-500 text-indigo-800 font-display font-bold text-xs flex items-center justify-center">${i + 1}</span>`;
+            }
+            return `<span class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 font-display font-bold text-xs flex items-center justify-center">${i + 1}</span>`;
+          }).join('');
+        } else {
+          const curDisplay = Math.min(this.strokeIndex + 1, total);
+          const doneLabel = this.strokeIndex >= total ? `${total}/${total} ✓` : `Stroke ${curDisplay}/${total}`;
+          const segs = Array.from({ length: total }, (_, i) => {
+            const cls = i < this.strokeIndex
+              ? 'bg-emerald-500'
+              : (i === this.strokeIndex ? 'bg-indigo-500' : 'bg-slate-200');
+            return `<span class="h-2 flex-1 rounded-full ${cls}"></span>`;
+          }).join('');
+          dotsEl.innerHTML = `
+            <div class="flex flex-col items-end gap-1 w-full max-w-[155px]">
+              <span class="text-[11px] font-display font-bold text-slate-600">${doneLabel}</span>
+              <div class="flex items-center gap-0.5 w-full">${segs}</div>
+            </div>
+          `;
+        }
+      },
+
+      setCoachMessage(msg, tone = 'neutral') {
+        const el = document.getElementById('writing-coach-msg');
+        if (!el) return;
+        el.textContent = msg;
+        if (tone === 'success') el.className = 'text-center text-xs sm:text-sm font-bold text-emerald-600 min-h-[20px]';
+        else if (tone === 'error') el.className = 'text-center text-xs sm:text-sm font-bold text-rose-600 min-h-[20px]';
+        else if (tone === 'hint') el.className = 'text-center text-xs sm:text-sm font-bold text-amber-700 min-h-[20px]';
+        else el.className = 'text-center text-xs sm:text-sm font-bold text-slate-600 min-h-[20px]';
+      },
+
+      drawSmoothPath(ctx, pts, scale, color, width, dashed = false) {
+        if (!pts || pts.length < 2) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (dashed) ctx.setLineDash([6, 6]);
+        ctx.moveTo(pts[0][0] * scale, pts[0][1] * scale);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i][0] * scale, pts[i][1] * scale);
+        }
+        ctx.stroke();
+        ctx.restore();
+      },
+
+      redraw() {
+        if (!this.ctx) return;
+        const ctx = this.ctx;
+        const S = this.size;
+        const scale = S / 100;
+        const inkW = this.getInkWidth();
+
+        ctx.clearRect(0, 0, S, S);
+
+        // 1. Genkouyoushi 4-quadrant practice box grid
+        ctx.save();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(S / 2, 10);
+        ctx.lineTo(S / 2, S - 10);
+        ctx.moveTo(10, S / 2);
+        ctx.lineTo(S - 10, S / 2);
+        ctx.stroke();
+        ctx.restore();
+
+        if (!this.charObj) return;
+
+        // 2. Guided Ghost Strokes & Current Stroke Directional Guide
+        if (this.showGuide) {
+          this.charObj.strokes.forEach((st, idx) => {
+            if (idx < this.strokeIndex) return;
+            const isCurrent = idx === this.strokeIndex && !this.finished;
+            this.drawSmoothPath(
+              ctx,
+              st,
+              scale,
+              isCurrent ? 'rgba(16, 185, 129, 0.28)' : 'rgba(148, 163, 184, 0.20)',
+              inkW + 2.5,
+              false
+            );
+            if (isCurrent) {
+              this.drawSmoothPath(ctx, st, scale, '#10b981', 2.4, true);
+              this.drawDirectionArrow(ctx, st, scale);
+              const start = st[0];
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(start[0] * scale, start[1] * scale, 10.5, 0, Math.PI * 2);
+              ctx.fillStyle = '#10b981';
+              ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.font = 'bold 11px Nunito, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(idx + 1), start[0] * scale, start[1] * scale + 0.5);
+              ctx.restore();
+            }
+          });
+        }
+
+        // 3. Completed User Strokes
+        this.completedStrokes.forEach(pts => {
+          this.drawSmoothPath(ctx, pts, scale, '#312e81', inkW, false);
+        });
+
+        // 4. Active Dragging Stroke
+        if (this.currentPoints.length > 1) {
+          this.drawSmoothPath(ctx, this.currentPoints, scale, '#4f46e5', inkW - 0.5, false);
+        }
+      },
+
+      drawDirectionArrow(ctx, st, scale) {
+        if (st.length < 2) return;
+        const p1 = st[st.length - 2];
+        const p2 = st[st.length - 1];
+        const angle = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
+        const ex = p2[0] * scale;
+        const ey = p2[1] * scale;
+        const head = 8.5;
+
+        ctx.save();
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(ex - head * Math.cos(angle - Math.PI / 5), ey - head * Math.sin(angle - Math.PI / 5));
+        ctx.lineTo(ex - head * Math.cos(angle + Math.PI / 5), ey - head * Math.sin(angle + Math.PI / 5));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    };
+
+    /* =========================================================================
        4. MAIN APPLICATION CONTROLLER & ADAPTIVE ENGINE
        ========================================================================= */
 
@@ -1160,6 +2223,7 @@
 
       init() {
         Confetti.init();
+        WritingPad.init();
         this.loadState();
         // Always open to the latest section by default
         this.activeSectionId = SECTIONS[SECTIONS.length - 1].id;
@@ -1214,6 +2278,7 @@
       switchSection(sectionId) {
         SoundFX.playClick();
         if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+        WritingPad.stopAnimation();
         this.activeSectionId = sectionId;
         this.showView('view-home');
         this.renderHome();
@@ -1235,8 +2300,18 @@
         this.state.showRomaji = !this.state.showRomaji;
         this.saveState();
         this.updateHeaderUI();
-        if (!document.getElementById('view-lesson').classList.contains('hidden')) {
-          this.renderCurrentQuestion();
+        if (!document.getElementById('view-lesson').classList.contains('hidden') && !this.session.answered) {
+          const q = this.session.questions[this.session.currentIndex];
+          if (q && q.mode === 'writing') {
+            const subEl = document.getElementById('q-prompt-sub');
+            const subText = this.state.showRomaji
+              ? q.promptSub
+              : (q.promptSubNoRomaji !== undefined ? q.promptSubNoRomaji : q.promptSub);
+            subEl.textContent = subText || '';
+            subEl.classList.toggle('hidden', !subText);
+          } else if (q) {
+            this.renderCurrentQuestion();
+          }
         }
       },
 
@@ -1257,6 +2332,7 @@
       goHome() {
         SoundFX.playClick();
         if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+        WritingPad.stopAnimation();
         this.showView('view-home');
         this.renderHome();
       },
@@ -1322,6 +2398,7 @@
 
         const allIds = [
           ...sec.vocab.map(v => v.id),
+          ...(sec.kanjiChars || []).map(k => `${k.id}_write`),
           ...sec.grammar.map(g => g.id),
           ...sec.readingQs.map(r => r.id),
           ...sec.sentences.map(s => s.id)
@@ -1407,6 +2484,38 @@
           container.appendChild(card);
         });
 
+        // Interactive Kanji Writing Practice Quick-Launch (always unlocked for the active week!)
+        if (sec.kanjiChars && sec.kanjiChars.length > 0) {
+          const kanjiListPreview = sec.kanjiChars.map(k => k.char).join('・');
+          const kanjiBox = document.createElement('div');
+          kanjiBox.className = 'mt-3 pt-4 border-t-2 border-dashed border-emerald-200';
+          kanjiBox.innerHTML = `
+            <div class="bg-emerald-50/85 border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-white border-2 border-emerald-200 flex items-center justify-center text-2xl shrink-0">✍️</div>
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-display font-bold text-base sm:text-lg text-emerald-900">Kanji Writing Practice (${sec.dateLabel})</span>
+                    <span class="text-[11px] font-bold uppercase bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full">${sec.kanjiChars.length} Kanji</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-emerald-800 font-medium mt-0.5">
+                    Learn stroke order or test your memory for <span class="font-jp font-bold">${kanjiListPreview}</span>!
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <button onclick="app.startCustomWritingSession(true)" class="btn-3d flex-1 bg-white hover:bg-emerald-100 text-emerald-800 font-display font-bold py-2.5 px-4 rounded-xl border-2 border-emerald-300 border-b-4 text-sm">
+                  👀 Teach Me Strokes (Guided)
+                </button>
+                <button onclick="app.startCustomWritingSession(false)" class="btn-3d flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-105 text-white font-display font-bold py-2.5 px-4 rounded-xl border-2 border-teal-800 border-b-4 text-sm">
+                  🧠 Test My Memory (No Guide)
+                </button>
+              </div>
+            </div>
+          `;
+          container.appendChild(kanjiBox);
+        }
+
         // Optional Writing Word Bank Section (for Reading Weeks with open-ended writing prompts)
         if (sec.writingVocab && sec.writingVocab.length > 0) {
           const bonusBox = document.createElement('div');
@@ -1445,19 +2554,58 @@
       startNextLesson() {
         const sec = this.getSection();
         const nextNum = this.getLessonsCompleted(sec.id) + 1;
-        let mode;
-        if (sec.type === 'reading') {
-          if (nextNum === 1) mode = 'vocab_discovery';
-          else if (nextNum === 2) mode = 'reading_adaptive_1';
-          else if (nextNum === 3) mode = 'reading_adaptive_2';
-          else mode = 'reading_master';
+        const matchedLesson = sec.lessons.find(l => l.num === nextNum);
+        const fallbackMode = sec.type === 'reading' ? 'reading_master' : 'adaptive_master';
+        this.startLesson(nextNum, matchedLesson ? matchedLesson.mode : fallbackMode);
+      },
+
+      // Focused Guided Teaching or Memory Testing session for the week's Kanji
+      startCustomWritingSession(guided, singleCharId = null) {
+        SoundFX.playClick();
+        this.closeStudyModal();
+        const sec = this.getSection();
+        if (!sec.kanjiChars || sec.kanjiChars.length === 0) return;
+
+        let targetChars;
+        if (singleCharId) {
+          targetChars = sec.kanjiChars.filter(k => k.id === singleCharId);
         } else {
-          if (nextNum === 1) mode = 'vocab_discovery';
-          else if (nextNum === 2) mode = 'adaptive_grammar_1';
-          else if (nextNum === 3) mode = 'adaptive_grammar_2';
-          else mode = 'adaptive_master';
+          const needPractice = this.shuffle(sec.kanjiChars.filter(k => this.classifyItem(`${k.id}_write`) !== 'familiar'));
+          const alreadyFamiliar = this.shuffle(sec.kanjiChars.filter(k => this.classifyItem(`${k.id}_write`) === 'familiar'));
+          targetChars = [...needPractice, ...alreadyFamiliar].slice(0, 6);
         }
-        this.startLesson(nextNum, mode);
+
+        const questions = targetChars.map(k =>
+          this.buildKanjiWritingQuestion(k, this.classifyItem(`${k.id}_write`), guided)
+        );
+
+        this.session = {
+          lessonNum: 0,
+          mode: guided ? 'writing_guided' : 'writing_memory',
+          baseTitle: guided ? `👀 ${sec.dateLabel} Kanji Strokes` : `🧠 ${sec.dateLabel} Kanji Memory`,
+          questions,
+          originalTotal: questions.length,
+          currentIndex: 0,
+          attempts: 0,
+          retriesCompleted: 0,
+          missedItemIds: new Set(),
+          streak: 0,
+          correctCount: 0,
+          xpEarned: 0,
+          startTime: Date.now(),
+          timerInterval: null,
+          answered: false,
+          builderSelected: [],
+          newOrReviewCount: targetChars.filter(k => this.classifyItem(`${k.id}_write`) !== 'familiar').length,
+          familiarCount: targetChars.filter(k => this.classifyItem(`${k.id}_write`) === 'familiar').length,
+          crossWeekCount: 0
+        };
+
+        document.getElementById('lesson-title-bar').textContent = `${this.session.baseTitle} (1/${questions.length})`;
+        document.getElementById('lesson-streak').textContent = '0';
+        this.showView('view-lesson');
+        this.startTimer();
+        this.renderCurrentQuestion();
       },
 
       // Optional Bonus Practice Game for Writing Word Bank vocabulary
@@ -1535,6 +2683,12 @@
               missed.push({ kind: 'sentence', id: s.id, data: s, fromPrevWeek: prevSec.dateLabel });
             }
           });
+          (prevSec.kanjiChars || []).forEach(k => {
+            const wId = `${k.id}_write`;
+            if (this.classifyItem(wId) === 'review') {
+              missed.push({ kind: 'kanji_write', id: wId, data: k, fromPrevWeek: prevSec.dateLabel });
+            }
+          });
         }
         return this.shuffle(missed);
       },
@@ -1542,7 +2696,7 @@
       startLesson(lessonNum, mode) {
         SoundFX.playClick();
         const sec = this.getSection();
-        const TOTAL_QUESTIONS = 12; // ~2.5 to 3 minutes
+        const TOTAL_QUESTIONS = mode === 'kanji_writing' ? 6 : 12; // ~2.5 to 3 minutes
         let questions = [];
         let newOrReviewCount = 0;
         let familiarCount = 0;
@@ -1574,6 +2728,20 @@
 
             questions.push(this.buildVocabQuestion(v, qFormat, status, sec.vocab));
           });
+        } else if (mode === 'kanji_writing') {
+          // LESSON 4: Dedicated Interactive Kanji Writing Lab (Teach & Test!)
+          const kanjiList = sec.kanjiChars || [];
+          const needWrite = this.shuffle(kanjiList.filter(k => this.classifyItem(`${k.id}_write`) !== 'familiar'));
+          const famWrite = this.shuffle(kanjiList.filter(k => this.classifyItem(`${k.id}_write`) === 'familiar'));
+          const chosen = [...needWrite, ...famWrite].slice(0, TOTAL_QUESTIONS);
+
+          chosen.forEach((k) => {
+            const wId = `${k.id}_write`;
+            const status = this.classifyItem(wId);
+            if (status === 'familiar') familiarCount++;
+            else newOrReviewCount++;
+            questions.push(this.buildKanjiWritingQuestion(k, status, false));
+          });
         } else {
           // LESSON 2+: Dynamic ~30% New/Missed (4 Qs) & ~70% Familiar (8 Qs)
           const targetNewOrReview = 4;
@@ -1583,10 +2751,12 @@
           if (sec.type === 'reading') {
             const readingPool = sec.readingQs;
             const sentencePool = (mode === 'reading_adaptive_2' || mode === 'reading_master') ? sec.sentences : [];
+            const kanjiPool = mode === 'reading_master' ? (sec.kanjiChars || []) : [];
             allPool = [
               ...sec.vocab.map(v => ({ kind: 'vocab', id: v.id, data: v, sourceVocab: sec.vocab })),
               ...readingPool.map(r => ({ kind: 'reading', id: r.id, data: r })),
-              ...sentencePool.map(s => ({ kind: 'sentence', id: s.id, data: s }))
+              ...sentencePool.map(s => ({ kind: 'sentence', id: s.id, data: s })),
+              ...kanjiPool.map(k => ({ kind: 'kanji_write', id: `${k.id}_write`, data: k }))
             ];
           } else {
             const grammarPool = mode === 'adaptive_grammar_1'
@@ -1595,10 +2765,12 @@
             const sentencePool = (mode === 'adaptive_grammar_2' || mode === 'adaptive_master')
               ? sec.sentences
               : [];
+            const kanjiPool = mode === 'adaptive_master' ? (sec.kanjiChars || []) : [];
             allPool = [
               ...sec.vocab.map(v => ({ kind: 'vocab', id: v.id, data: v, sourceVocab: sec.vocab })),
               ...grammarPool.map(g => ({ kind: 'grammar', id: g.id, data: g })),
-              ...sentencePool.map(s => ({ kind: 'sentence', id: s.id, data: s }))
+              ...sentencePool.map(s => ({ kind: 'sentence', id: s.id, data: s })),
+              ...kanjiPool.map(k => ({ kind: 'kanji_write', id: `${k.id}_write`, data: k }))
             ];
           }
 
@@ -1608,7 +2780,7 @@
           const familiarItems = this.shuffle(allPool.filter(item => this.classifyItem(item.id) === 'familiar'));
 
           const unseenSpecialFirst = [
-            ...unseenItems.filter(i => i.kind === 'sentence' || i.kind === 'reading' || i.kind === 'grammar'),
+            ...unseenItems.filter(i => i.kind === 'kanji_write' || i.kind === 'sentence' || i.kind === 'reading' || i.kind === 'grammar'),
             ...unseenItems.filter(i => i.kind === 'vocab')
           ];
 
@@ -1662,6 +2834,8 @@
               questions.push(this.buildReadingQuestion(entry.data, entry.tag, entry.fromPrevWeek));
             } else if (entry.kind === 'sentence') {
               questions.push(this.buildSentenceQuestion(entry.data, entry.tag, entry.fromPrevWeek));
+            } else if (entry.kind === 'kanji_write') {
+              questions.push(this.buildKanjiWritingQuestion(entry.data, entry.tag, false, entry.fromPrevWeek));
             }
           });
         }
@@ -1833,6 +3007,27 @@
         };
       },
 
+      buildKanjiWritingQuestion(k, tag, startGuided = false, fromPrevWeek = null) {
+        return {
+          itemId: `${k.id}_write`,
+          category: 'Kanji Writing',
+          tag,
+          fromPrevWeek,
+          mode: 'writing',
+          charObj: k,
+          startGuided,
+          instruction: startGuided
+            ? `Trace Kanji 「${k.char}」 in the right stroke order!`
+            : `Write the missing Kanji for "${k.en}"!`,
+          emoji: k.emoji,
+          promptMain: startGuided ? `${k.char}  (${k.wordJp})` : k.maskedWord,
+          promptSub: `${k.kana} (${k.romaji}) • "${k.en}" • ${k.strokes.length} strokes`,
+          promptSubNoRomaji: `${k.kana} • ${k.strokes.length}かく (strokes)`,
+          speechText: k.kana,
+          explain: `「${k.char}」 (${k.readingLabel}) has ${k.strokes.length} strokes — used in ${k.wordJp} (${k.kana}, "${k.en}")!`
+        };
+      },
+
       /* -----------------------------------------------------------------------
          LESSON TIMER & QUESTION RENDERING
          ----------------------------------------------------------------------- */
@@ -1872,15 +3067,17 @@
         // Badges
         const catBadge = document.getElementById('q-type-badge');
         catBadge.textContent = q.category;
-        catBadge.className = q.category.includes('Grammar') || q.category.includes('Sentence')
-          ? 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-700'
-          : q.category.includes('Reading')
-            ? 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-rose-100 text-rose-700'
-            : 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-700';
+        catBadge.className = q.mode === 'writing'
+          ? 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800'
+          : (q.category.includes('Grammar') || q.category.includes('Sentence'))
+            ? 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-700'
+            : q.category.includes('Reading')
+              ? 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-rose-100 text-rose-700'
+              : 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-700';
 
         const adaptBadge = document.getElementById('q-adaptive-badge');
         if (q.isRetry) {
-          adaptBadge.textContent = '🔁 Try Again!';
+          adaptBadge.textContent = q.mode === 'writing' ? '🔁 Try From Memory!' : '🔁 Try Again!';
           adaptBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
         } else if (q.tag === 'prev_review') {
           adaptBadge.textContent = `🔄 ${q.fromPrevWeek || 'Past'} Review`;
@@ -1928,13 +3125,16 @@
         // Hide feedback
         document.getElementById('feedback-box').classList.add('hidden');
 
-        // Render Mode A (Choice) or Mode B (Builder)
+        // Render Mode A (Choice), Mode B (Builder), or Mode C (Kanji Writing Pad)
         const optGrid = document.getElementById('options-grid');
         const builderArea = document.getElementById('builder-area');
+        const writingArea = document.getElementById('writing-area');
+
+        optGrid.classList.toggle('hidden', q.mode !== 'choice');
+        builderArea.classList.toggle('hidden', q.mode !== 'builder');
+        writingArea.classList.toggle('hidden', q.mode !== 'writing');
 
         if (q.mode === 'choice') {
-          optGrid.classList.remove('hidden');
-          builderArea.classList.add('hidden');
           optGrid.innerHTML = '';
 
           q.options.forEach((opt, idx) => {
@@ -1954,10 +3154,18 @@
             `;
             optGrid.appendChild(btn);
           });
-        } else {
-          optGrid.classList.add('hidden');
-          builderArea.classList.remove('hidden');
+        } else if (q.mode === 'builder') {
           this.renderBuilderUI();
+        } else if (q.mode === 'writing') {
+          WritingPad.loadCharacter(q.charObj, !!q.startGuided, (passedMemoryFirstTry) => {
+            if (this.session.answered) return;
+            this.session.answered = true;
+            if (q.startGuided) {
+              this.finishWritingGuidedStep(q);
+            } else {
+              this.finishQuestionEvaluation(passedMemoryFirstTry, q, !passedMemoryFirstTry);
+            }
+          });
         }
       },
 
@@ -2054,7 +3262,35 @@
       /* -----------------------------------------------------------------------
          EVALUATION, CELEBRATIONS & FEEDBACK
          ----------------------------------------------------------------------- */
-      finishQuestionEvaluation(isCorrect, q) {
+      finishWritingGuidedStep(q) {
+        this.session.attempts += 1;
+        this.session.correctCount += 1;
+        this.session.streak += 1;
+        if (this.classifyItem(q.itemId) === 'new') {
+          this.recordMastery(q.itemId, false);
+        }
+
+        const pct = Math.min(100, Math.round((this.session.correctCount / Math.max(1, this.session.originalTotal)) * 100));
+        document.getElementById('lesson-progress-bar').style.width = `${pct}%`;
+
+        const gained = 10;
+        this.session.xpEarned += gained;
+        this.state.xp += gained;
+        this.saveState();
+        this.updateHeaderUI();
+
+        SoundFX.playCorrect();
+        if (q.speechText) setTimeout(() => SoundFX.speakJapanese(q.speechText), 150);
+
+        const feedbackBox = document.getElementById('feedback-box');
+        document.getElementById('feedback-title').textContent = `✍️ Great Kanji Stroke Order! +${gained} XP`;
+        document.getElementById('feedback-explain').textContent = `${q.explain} Try "🧠 Test My Memory" when you're ready to write it without the guide!`;
+        document.getElementById('btn-next-q').className = 'btn-3d shrink-0 bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-emerald-700 border-b-4 text-base';
+        feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 animate-pop';
+        feedbackBox.classList.remove('hidden');
+      },
+
+      finishQuestionEvaluation(isCorrect, q, learnedWithGuide = false) {
         this.session.attempts += 1;
         // Record mastery only on first-try answers; any item missed this lesson stays in "Practicing"
         // until the student gets it right on the first try in a future lesson
@@ -2115,20 +3351,31 @@
           nextBtn.className = 'btn-3d shrink-0 bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-emerald-700 border-b-4 text-base';
         } else {
           this.session.streak = 0;
-          SoundFX.playWrong();
+          if (!learnedWithGuide) {
+            SoundFX.playWrong();
+          } else {
+            SoundFX.playCorrect();
+          }
 
           // Queue a freshly shuffled copy of this question at the end of the lesson until answered correctly
           const retryQ = {
             ...q,
             isRetry: true,
+            startGuided: false,
             options: q.options ? this.shuffle(q.options) : undefined,
             bankTokens: q.bankTokens ? this.shuffle(q.bankTokens) : undefined
           };
           this.session.questions.push(retryQ);
 
-          feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-rose-300 bg-rose-50 text-rose-900 animate-pop';
-          feedbackTitle.textContent = '💡 Good try! We’ll try this one again at the end:';
-          nextBtn.className = 'btn-3d shrink-0 bg-rose-500 hover:bg-rose-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-rose-700 border-b-4 text-base';
+          if (learnedWithGuide) {
+            feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-amber-300 bg-amber-50 text-amber-900 animate-pop';
+            feedbackTitle.textContent = '✍️ Nice tracing! You’ll try writing it from memory at the end:';
+            nextBtn.className = 'btn-3d shrink-0 bg-amber-500 hover:bg-amber-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-amber-700 border-b-4 text-base';
+          } else {
+            feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-rose-300 bg-rose-50 text-rose-900 animate-pop';
+            feedbackTitle.textContent = '💡 Good try! We’ll try this one again at the end:';
+            nextBtn.className = 'btn-3d shrink-0 bg-rose-500 hover:bg-rose-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-rose-700 border-b-4 text-base';
+          }
         }
 
         document.getElementById('lesson-streak').textContent = this.session.streak;
@@ -2155,6 +3402,7 @@
 
       nextQuestion() {
         SoundFX.playClick();
+        WritingPad.stopAnimation();
         this.session.currentIndex += 1;
         if (this.session.currentIndex >= this.session.questions.length) {
           this.completeLesson();
@@ -2178,7 +3426,7 @@
 
         const sec = this.getSection();
         const prevCompleted = this.getLessonsCompleted(sec.id);
-        if (this.session.mode !== 'bonus_writing' && this.session.lessonNum > prevCompleted) {
+        if (this.session.lessonNum > 0 && this.session.mode !== 'bonus_writing' && this.session.lessonNum > prevCompleted) {
           this.state.sectionLessonsCompleted[sec.id] = this.session.lessonNum;
         }
         this.saveState();
@@ -2203,6 +3451,11 @@
             <strong class="font-display text-amber-700 block mb-1">✏️ Writing Word Bank Complete!</strong>
             Awesome job practicing these bonus words!${retryNote} Now you can pick the words you like and combine them into <strong>your own Japanese sentences</strong> for Questions #5 and #6.
           `;
+        } else if (this.session.mode === 'writing_guided' || this.session.mode === 'writing_memory' || this.session.mode === 'kanji_writing') {
+          noteEl.innerHTML = `
+            <strong class="font-display text-emerald-700 block mb-1">✍️ Kanji Writing Dojo Complete!</strong>
+            Awesome Kanji handwriting practice!${retryNote} Kanji written from memory without the guide graduate to <strong>💪 Familiar</strong>!
+          `;
         } else if (this.session.lessonNum === 1) {
           noteEl.innerHTML = `
             <strong class="font-display text-sky-700 block mb-1">🌱 Word Discovery Complete!</strong>
@@ -2224,7 +3477,7 @@
       },
 
       /* -----------------------------------------------------------------------
-         STUDY DOJO MODAL (VOCABULARY, READING STORY & GRAMMAR GUIDE)
+         STUDY DOJO MODAL (VOCABULARY, KANJI DOJO, READING STORY & GRAMMAR GUIDE)
          ----------------------------------------------------------------------- */
       openStudyModal(defaultTab = 'vocab') {
         SoundFX.playClick();
@@ -2237,25 +3490,78 @@
         document.getElementById('study-modal').classList.add('hidden');
       },
 
+      buildSvgForChar(k, svgId) {
+        const colors = ['#10b981', '#0ea5e9', '#8b5cf6', '#f59e0b', '#f43f5e', '#6366f1'];
+        const total = k.strokes.length;
+        const sw = total >= 11 ? 5.6 : (total >= 7 ? 6.4 : 7.4);
+        const rBadge = total >= 11 ? 5.2 : (total >= 7 ? 5.8 : 7.0);
+        const fSize = total >= 11 ? 6.4 : (total >= 7 ? 7.4 : 8.8);
+
+        const pathsHtml = k.strokes.map((st, idx) => {
+          const d = st.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt[0]} ${pt[1]}`).join(' ');
+          const len = Math.ceil(WritingPad.polylineLength(st)) + 10;
+          const col = colors[idx % colors.length];
+          return `
+            <path d="${d}" fill="none" stroke="#e2e8f0" stroke-width="${sw + 1.8}" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="stroke-anim-path" data-len="${len}" data-idx="${idx}" d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="${st[0][0]}" cy="${st[0][1]}" r="${rBadge}" fill="${col}" />
+            <text x="${st[0][0]}" y="${st[0][1] + fSize * 0.36}" text-anchor="middle" fill="#fff" font-size="${fSize}" font-weight="bold" font-family="Nunito, sans-serif">${idx + 1}</text>
+          `;
+        }).join('');
+
+        return `
+          <svg id="${svgId}" viewBox="0 0 100 100" class="w-20 h-20 sm:w-24 sm:h-24 bg-white rounded-2xl border-2 border-slate-200 shrink-0">
+            <line x1="50" y1="6" x2="50" y2="94" stroke="#f1f5f9" stroke-width="1.5" stroke-dasharray="4 4" />
+            <line x1="6" y1="50" x2="94" y2="50" stroke="#f1f5f9" stroke-width="1.5" stroke-dasharray="4 4" />
+            ${pathsHtml}
+          </svg>
+        `;
+      },
+
+      animateSvgCard(svgId, speechText) {
+        SoundFX.speakJapanese(speechText);
+        const svg = document.getElementById(svgId);
+        if (!svg) return;
+        const paths = svg.querySelectorAll('.stroke-anim-path');
+        paths.forEach((p) => {
+          const len = Number(p.dataset.len) || 120;
+          p.style.transition = 'none';
+          p.style.strokeDasharray = `${len}`;
+          p.style.strokeDashoffset = `${len}`;
+        });
+        void svg.getBoundingClientRect();
+        const stepDelay = paths.length >= 10 ? 340 : 460;
+        paths.forEach((p, idx) => {
+          setTimeout(() => {
+            p.style.transition = `stroke-dashoffset ${Math.max(0.28, stepDelay / 1000 - 0.04)}s ease-in-out`;
+            p.style.strokeDashoffset = '0';
+          }, idx * stepDelay);
+        });
+      },
+
       switchStudyTab(tab) {
         const sec = this.getSection();
         const tabVocab = document.getElementById('tab-vocab');
+        const tabKanji = document.getElementById('tab-kanji');
         const tabReading = document.getElementById('tab-reading');
         const tabWriting = document.getElementById('tab-writing');
         const tabGrammar = document.getElementById('tab-grammar');
         const body = document.getElementById('study-modal-body');
 
         const hasWriting = sec.writingVocab && sec.writingVocab.length > 0;
+        const hasKanji = sec.kanjiChars && sec.kanjiChars.length > 0;
+        tabKanji.classList.toggle('hidden', !hasKanji);
         tabReading.classList.toggle('hidden', !sec.passage);
         tabWriting.classList.toggle('hidden', !hasWriting);
 
-        tabVocab.className = 'px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-indigo-600';
-        tabReading.className = `${sec.passage ? '' : 'hidden '}px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-emerald-600`;
-        tabWriting.className = `${hasWriting ? '' : 'hidden '}px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-amber-600`;
-        tabGrammar.className = 'px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-purple-600';
+        tabVocab.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-indigo-600';
+        tabKanji.className = `${hasKanji ? '' : 'hidden '}px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-emerald-700`;
+        tabReading.className = `${sec.passage ? '' : 'hidden '}px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-teal-600`;
+        tabWriting.className = `${hasWriting ? '' : 'hidden '}px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-amber-600`;
+        tabGrammar.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-purple-600';
 
         if (tab === 'vocab') {
-          tabVocab.className = 'px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-indigo-600 text-white';
+          tabVocab.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-indigo-600 text-white';
 
           body.innerHTML = `
             <p class="text-xs sm:text-sm text-slate-500 mb-4 font-medium">Showing <strong>${sec.title}</strong> words. Tap any word to hear it in Japanese! 🔊</p>
@@ -2277,8 +3583,72 @@
               `).join('')}
             </div>
           `;
+        } else if (tab === 'kanji' && hasKanji) {
+          tabKanji.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-emerald-600 text-white';
+
+          body.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h4 class="font-display font-bold text-emerald-900 text-base">✍️ Interactive Kanji Stroke Dojo (${sec.dateLabel})</h4>
+                  <span class="text-xs font-bold text-emerald-700">${sec.kanjiChars.length} Homework Kanji</span>
+                </div>
+                <p class="text-xs sm:text-sm text-emerald-800">
+                  Tap <strong>▶ Watch</strong> on any Kanji to see its exact Japanese stroke order, <strong>✍️ Teach</strong> to trace it step-by-step, or <strong>🧠 Test</strong> to write it from memory!
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                  <button onclick="app.startCustomWritingSession(true)" class="btn-3d flex-1 bg-white hover:bg-emerald-100 text-emerald-800 font-display font-bold py-2 px-3 rounded-xl border-2 border-emerald-300 border-b-4 text-xs sm:text-sm">
+                    👀 Teach Me Strokes (Guided)
+                  </button>
+                  <button onclick="app.startCustomWritingSession(false)" class="btn-3d flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold py-2 px-3 rounded-xl border-2 border-emerald-800 border-b-4 text-xs sm:text-sm">
+                    🧠 Test My Memory
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-3">
+                ${sec.kanjiChars.map((k) => {
+                  const svgId = `dojo_kanji_svg_${k.id}`;
+                  const status = this.classifyItem(`${k.id}_write`);
+                  const badge = status === 'familiar'
+                    ? '<span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">💪 Can Write!</span>'
+                    : status === 'review'
+                      ? '<span class="text-[11px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">🎯 Practicing</span>'
+                      : '<span class="text-[11px] font-bold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">✨ New</span>';
+
+                  return `
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="flex items-center gap-3.5">
+                        ${this.buildSvgForChar(k, svgId)}
+                        <div class="space-y-1">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-jp font-extrabold text-2xl text-slate-800">${k.char}</span>
+                            <span class="text-sm font-bold text-emerald-700">${k.readingLabel}</span>
+                            ${badge}
+                          </div>
+                          <div class="text-xs font-bold text-slate-700">${k.emoji} <span class="font-jp">${k.wordJp}</span> (${k.kana}) — ${k.en} • ${k.strokes.length} strokes</div>
+                          <p class="text-xs text-slate-500 leading-snug">${k.tip}</p>
+                        </div>
+                      </div>
+                      <div class="flex sm:flex-col gap-2 shrink-0">
+                        <button onclick="app.animateSvgCard('${svgId}', '${k.kana}')" class="btn-3d flex-1 bg-sky-50 hover:bg-sky-100 text-sky-700 font-display font-bold px-3 py-1.5 rounded-xl border-2 border-sky-200 border-b-4 text-xs">
+                          ▶ Watch
+                        </button>
+                        <button onclick="app.startCustomWritingSession(true, '${k.id}')" class="btn-3d flex-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-display font-bold px-3 py-1.5 rounded-xl border-2 border-emerald-200 border-b-4 text-xs">
+                          ✍️ Teach
+                        </button>
+                        <button onclick="app.startCustomWritingSession(false, '${k.id}')" class="btn-3d flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display font-bold px-3 py-1.5 rounded-xl border-2 border-indigo-200 border-b-4 text-xs">
+                          🧠 Test
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
         } else if (tab === 'writing' && hasWriting) {
-          tabWriting.className = 'px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-amber-500 text-white';
+          tabWriting.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-amber-500 text-white';
 
           const resWords = sec.writingVocab.filter(w => w.topic === 'resolution');
           const breakWords = sec.writingVocab.filter(w => w.topic === 'winter_break');
@@ -2326,7 +3696,7 @@
             </div>
           `;
         } else if (tab === 'reading' && sec.passage) {
-          tabReading.className = 'px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-emerald-600 text-white';
+          tabReading.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-teal-600 text-white';
 
           body.innerHTML = `
             <div class="space-y-3.5">
@@ -2346,7 +3716,7 @@
             </div>
           `;
         } else {
-          tabGrammar.className = 'px-3.5 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-purple-600 text-white';
+          tabGrammar.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-purple-600 text-white';
 
           body.innerHTML = `
             <div class="space-y-4">
