@@ -205,15 +205,18 @@
         </div>
       </div>
 
-      <!-- Action Buttons: Word Dictionary, Katakana Writing Dojo & Sentence Tips -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <button onclick="app.openStudyModal('vocab')" class="btn-3d bg-white hover:bg-sky-50 text-sky-700 font-display font-bold py-3.5 px-4 rounded-2xl border-2 border-sky-200 border-b-4 shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base">
-          <span>📖</span> Word Dictionary
+      <!-- Action Buttons: Words, Katakana Dojo, Kanji Dojo & Zodiac Tips -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        <button onclick="app.openStudyModal('vocab')" class="btn-3d bg-white hover:bg-sky-50 text-sky-700 font-display font-bold py-3 px-3 rounded-2xl border-2 border-sky-200 border-b-4 shadow-sm flex items-center justify-center gap-1.5 text-xs sm:text-sm">
+          <span>📖</span> Words
         </button>
-        <button onclick="app.openStudyModal('katakana')" class="btn-3d bg-white hover:bg-emerald-50 text-emerald-700 font-display font-bold py-3.5 px-4 rounded-2xl border-2 border-emerald-200 border-b-4 shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base">
-          <span>✍️</span> Writing Dojo
+        <button onclick="app.openStudyModal('katakana')" class="btn-3d bg-white hover:bg-emerald-50 text-emerald-700 font-display font-bold py-3 px-3 rounded-2xl border-2 border-emerald-200 border-b-4 shadow-sm flex items-center justify-center gap-1.5 text-xs sm:text-sm">
+          <span>✍️</span> Katakana Dojo
         </button>
-        <button onclick="app.openStudyModal('grammar')" class="btn-3d bg-white hover:bg-purple-50 text-purple-700 font-display font-bold py-3.5 px-4 rounded-2xl border-2 border-purple-200 border-b-4 shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base">
+        <button onclick="app.openStudyModal('kanji')" class="btn-3d bg-white hover:bg-indigo-50 text-indigo-700 font-display font-bold py-3 px-3 rounded-2xl border-2 border-indigo-200 border-b-4 shadow-sm flex items-center justify-center gap-1.5 text-xs sm:text-sm">
+          <span>⛩️</span> Kanji Dojo
+        </button>
+        <button onclick="app.openStudyModal('grammar')" class="btn-3d bg-white hover:bg-purple-50 text-purple-700 font-display font-bold py-3 px-3 rounded-2xl border-2 border-purple-200 border-b-4 shadow-sm flex items-center justify-center gap-1.5 text-xs sm:text-sm">
           <span>🧩</span> Zodiac &amp; Tips
         </button>
       </div>
@@ -288,12 +291,15 @@
 
           <div id="q-emoji" class="text-5xl sm:text-6xl select-none">🐴</div>
 
-          <div class="flex items-center justify-center gap-3 flex-wrap">
+          <div class="flex items-center justify-center gap-2.5 flex-wrap">
             <h2 id="q-prompt-main" class="font-jp font-extrabold text-2xl sm:text-4xl text-slate-800 leading-snug">
               ウマ
             </h2>
-            <button id="btn-speak-prompt" onclick="app.speakCurrentPrompt()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-700 border-2 border-sky-300 border-b-4 w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0" title="Listen in Japanese">
-              🔊
+            <button id="btn-speak-prompt" onclick="app.speakCurrentPrompt()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-700 border-2 border-sky-300 border-b-4 h-11 px-3.5 rounded-2xl flex items-center justify-center gap-1.5 text-lg font-display font-bold shrink-0" title="Listen in Japanese">
+              <span>🔊</span><span id="btn-speak-label" class="hidden text-xs sm:text-sm">Listen</span>
+            </button>
+            <button id="btn-speak-slow" onclick="app.speakCurrentPrompt(0.58)" class="hidden btn-3d bg-amber-50 hover:bg-amber-100 text-amber-800 border-2 border-amber-300 border-b-4 h-11 px-3 rounded-2xl flex items-center justify-center gap-1 text-xs sm:text-sm font-display font-bold shrink-0" title="Listen Slowly">
+              <span>🐢</span><span>Slow</span>
             </button>
           </div>
 
@@ -330,14 +336,19 @@
           </div>
         </div>
 
-        <!-- Mode C: Interactive Katakana Writing Pad (Teach & Test!) -->
+        <!-- Mode C: Interactive Katakana / Kanji / Multi-Box Word Writing Pad (Teach & Test!) -->
         <div id="writing-area" class="hidden space-y-3.5 pt-1">
+          <!-- Multi-Box Word Progress Strip (Shown for Full-Word Handwriting!) -->
+          <div id="writing-word-boxes" class="hidden flex flex-wrap items-center justify-center gap-2 pb-1">
+            <!-- Chained character boxes [ウ][マ] / [ヒ][ツ][ジ] injected by JS -->
+          </div>
+
           <!-- Mode & Stroke Progress Pills -->
           <div class="flex items-center justify-between max-w-[290px] mx-auto gap-2">
-            <span id="writing-mode-pill" class="text-xs font-display font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">
+            <span id="writing-mode-pill" class="text-xs font-display font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 shrink-0">
               🧠 Memory Test
             </span>
-            <div id="writing-stroke-dots" class="flex items-center gap-1.5">
+            <div id="writing-stroke-dots" class="flex items-center justify-end gap-1.5 flex-1 min-w-0">
               <!-- Stroke progress dots injected by JS -->
             </div>
           </div>
@@ -443,6 +454,9 @@
           </button>
           <button id="tab-katakana" onclick="app.switchStudyTab('katakana')" class="px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-emerald-700">
             ✍️ Katakana Dojo
+          </button>
+          <button id="tab-kanji" onclick="app.switchStudyTab('kanji')" class="px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-indigo-700">
+            ⛩️ Kanji Dojo
           </button>
           <button id="tab-writing" onclick="app.switchStudyTab('writing')" class="px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-amber-600">
             ❄️ Winter Diary
@@ -710,6 +724,487 @@
       }
     ];
 
+    /* =========================================================================
+       1C. EXTENDED KATAKANA STROKE LIBRARY FOR MULTI-BOX WORD HANDWRITING
+           Covers every character in Q① 「ワ」 words & Q② Picture Animals!
+       ========================================================================= */
+
+    const EXTRA_KATAKANA_STROKES = {
+      'ア': {
+        char: 'ア', hira: 'あ', romaji: 'a',
+        tip: '1: Top bar across + short hook down-left. 2: Curve down-left from the middle!',
+        strokes: [
+          [[20, 25], [78, 25], [57, 46]],
+          [[51, 39], [49, 59], [40, 74], [25, 86]]
+        ]
+      },
+      'ウ': {
+        char: 'ウ', hira: 'う', romaji: 'u',
+        tip: '1: Short top tick down. 2: Short left vertical. 3: Across top and curve smoothly down-left!',
+        strokes: [
+          [[50, 13], [50, 28]],
+          [[23, 28], [24, 52]],
+          [[24, 29], [77, 29], [72, 52], [60, 72], [38, 88]]
+        ]
+      },
+      'カ': {
+        char: 'カ', hira: 'か', romaji: 'ka',
+        tip: '1: Across and curve down with a bottom hook. 2: Tall center sweep down-left!',
+        strokes: [
+          [[18, 37], [76, 37], [71, 69], [64, 83], [54, 77]],
+          [[49, 17], [45, 48], [35, 71], [20, 86]]
+        ]
+      },
+      'ガ': {
+        char: 'ガ', hira: 'が', romaji: 'ga',
+        tip: 'Draw カ first (1–2), then add the two dakuten (゛) ticks at the top-right (3–4)!',
+        strokes: [
+          [[15, 38], [70, 38], [65, 69], [59, 83], [49, 77]],
+          [[45, 18], [41, 48], [31, 71], [17, 86]],
+          [[77, 16], [83, 28]],
+          [[87, 14], [93, 26]]
+        ]
+      },
+      'コ': {
+        char: 'コ', hira: 'こ', romaji: 'ko',
+        tip: '2 strokes! 1: Top bar across and straight down the right side. 2: Bottom bar left to right!',
+        strokes: [
+          [[24, 27], [74, 27], [74, 76]],
+          [[23, 76], [76, 76]]
+        ]
+      },
+      'ジ': {
+        char: 'ジ', hira: 'じ', romaji: 'ji',
+        tip: 'Draw シ first (2 left ticks, then sweep UP ↗), then add 2 dakuten (゛) ticks at the top-right!',
+        strokes: [
+          [[21, 24], [38, 32]],
+          [[16, 46], [33, 54]],
+          [[21, 83], [44, 72], [63, 54], [76, 32]],
+          [[74, 15], [80, 27]],
+          [[84, 13], [90, 25]]
+        ]
+      },
+      'ゾ': {
+        char: 'ゾ', hira: 'ぞ', romaji: 'zo',
+        tip: 'Draw ソ first (top tick, then sweep DOWN ↙), then add 2 dakuten (゛) ticks at the top-right!',
+        strokes: [
+          [[24, 24], [35, 45]],
+          [[70, 22], [60, 49], [46, 70], [26, 86]],
+          [[78, 15], [84, 27]],
+          [[87, 13], [93, 25]]
+        ]
+      },
+      'ニ': {
+        char: 'ニ', hira: 'に', romaji: 'ni',
+        tip: '1: Shorter upper horizontal bar. 2: Longer bottom horizontal bar!',
+        strokes: [
+          [[27, 34], [73, 34]],
+          [[17, 71], [83, 71]]
+        ]
+      },
+      'ヒ': {
+        char: 'ヒ', hira: 'ひ', romaji: 'hi',
+        tip: '1: Short middle bar left-to-right. 2: Left vertical down and curve flat to the right!',
+        strokes: [
+          [[31, 47], [74, 38]],
+          [[30, 18], [30, 73], [36, 81], [54, 83], [79, 81]]
+        ]
+      },
+      'ピ': {
+        char: 'ピ', hira: 'ぴ', romaji: 'pi',
+        tip: 'Draw ヒ (1–2), then draw the little maru circle (゜) at the top-right (3)!',
+        strokes: [
+          [[28, 47], [69, 38]],
+          [[27, 19], [27, 73], [33, 81], [51, 83], [75, 81]],
+          [[81, 15], [88, 21], [82, 28], [75, 22], [81, 15]]
+        ]
+      },
+      'フ': {
+        char: 'フ', hira: 'ふ', romaji: 'fu',
+        tip: 'One smooth stroke! Go across the top left-to-right, then curve down-left!',
+        strokes: [
+          [[22, 26], [76, 26], [68, 52], [53, 72], [31, 86]]
+        ]
+      },
+      'マ': {
+        char: 'マ', hira: 'ま', romaji: 'ma',
+        tip: '1: Across the top and slant down-left to the middle. 2: Short diagonal tick at the bottom!',
+        strokes: [
+          [[20, 27], [78, 27], [51, 58]],
+          [[37, 50], [63, 75]]
+        ]
+      },
+      'メ': {
+        char: 'メ', hira: 'め', romaji: 'me',
+        tip: '1: Long curve from top-right to bottom-left. 2: Crossing diagonal tick!',
+        strokes: [
+          [[71, 19], [58, 48], [41, 70], [21, 86]],
+          [[31, 37], [68, 69]]
+        ]
+      },
+      'ラ': {
+        char: 'ラ', hira: 'ら', romaji: 'ra',
+        tip: '1: Top horizontal bar. 2: Lower bar across and curve smoothly down-left!',
+        strokes: [
+          [[30, 22], [70, 22]],
+          [[19, 43], [78, 43], [67, 65], [51, 79], [31, 88]]
+        ]
+      },
+      'ル': {
+        char: 'ル', hira: 'る', romaji: 'ru',
+        tip: '1: Left curve down-left. 2: Right vertical straight down, then sweep up-right!',
+        strokes: [
+          [[34, 22], [33, 52], [27, 72], [17, 85]],
+          [[56, 19], [56, 79], [72, 69], [85, 56]]
+        ]
+      },
+      'ン': {
+        char: 'ン', hira: 'ん', romaji: 'n',
+        tip: '1: Short sideways tick on the upper-left. 2: Long sweep UP ↗ from bottom-left!',
+        strokes: [
+          [[24, 27], [42, 37]],
+          [[23, 82], [48, 70], [68, 52], [82, 28]]
+        ]
+      },
+      'ッ': {
+        char: 'ッ', hira: 'っ (small)', romaji: 'small tsu (pause)',
+        tip: 'Small ッ sits a little lower! 1–2: Two little top ticks. 3: Sweep DOWN ↙ from right!',
+        strokes: [
+          [[30, 38], [36, 54]],
+          [[49, 35], [55, 51]],
+          [[75, 39], [66, 63], [52, 79], [34, 89]]
+        ]
+      },
+      'ー': {
+        char: 'ー', hira: 'ー (long vowel)', romaji: 'long vowel bar',
+        tip: 'Draw one straight horizontal bar from left to right across the middle!',
+        strokes: [
+          [[18, 50], [82, 50]]
+        ]
+      }
+    };
+
+    // Unified lookup map for any single Katakana character in multi-box word handwriting
+    const KATAKANA_STROKE_MAP = {};
+    KATAKANA_CHARS.forEach(k => { KATAKANA_STROKE_MAP[k.char] = k; });
+    Object.keys(EXTRA_KATAKANA_STROKES).forEach(ch => {
+      if (!KATAKANA_STROKE_MAP[ch]) KATAKANA_STROKE_MAP[ch] = EXTRA_KATAKANA_STROKES[ch];
+    });
+
+    // Multi-Box Full-Word Handwriting Challenges (Mirrors HW #14.1 Q① & Q② on paper!)
+    const WORD_WRITING_ITEMS = [
+      // Q②: All 6 Picture Animals
+      { id: 'g3_ww_uma', jp: 'ウマ', chars: ['ウ', 'マ'], hira: 'うま', romaji: 'uma', en: 'Horse', emoji: '🐴', group: 'animals', sheetNote: 'Worksheet #2 Picture Animal' },
+      { id: 'g3_ww_ushi', jp: 'ウシ', chars: ['ウ', 'シ'], hira: 'うし', romaji: 'ushi', en: 'Cow', emoji: '🐄', group: 'animals', sheetNote: 'Worksheet #2 Picture Animal' },
+      { id: 'g3_ww_zou', jp: 'ゾウ', chars: ['ゾ', 'ウ'], hira: 'ぞう', romaji: 'zou', en: 'Elephant', emoji: '🐘', group: 'animals', sheetNote: 'Worksheet #2 Picture Animal' },
+      { id: 'g3_ww_koara', jp: 'コアラ', chars: ['コ', 'ア', 'ラ'], hira: 'こあら', romaji: 'koara', en: 'Koala', emoji: '🐨', group: 'animals', sheetNote: 'Worksheet #2 Picture Animal' },
+      { id: 'g3_ww_hitsuji', jp: 'ヒツジ', chars: ['ヒ', 'ツ', 'ジ'], hira: 'ひつじ', romaji: 'hitsuji', en: 'Sheep', emoji: '🐑', group: 'animals', sheetNote: 'Worksheet #2 Picture Animal' },
+      { id: 'g3_ww_kangaruu', jp: 'カンガルー', chars: ['カ', 'ン', 'ガ', 'ル', 'ー'], hira: 'かんがるー', romaji: 'kangaruu', en: 'Kangaroo', emoji: '🦘', group: 'animals', sheetNote: 'Worksheet #2 Picture Animal' },
+      // Q①: 「ワ」 Words to write in the 3 boxes
+      { id: 'g3_ww_wani', jp: 'ワニ', chars: ['ワ', 'ニ'], hira: 'わに', romaji: 'wani', en: 'Alligator', emoji: '🐊', group: 'wa_words', sheetNote: 'Worksheet #1 「ワ」 Word' },
+      { id: 'g3_ww_washi', jp: 'ワシ', chars: ['ワ', 'シ'], hira: 'わし', romaji: 'washi', en: 'Eagle', emoji: '🦅', group: 'wa_words', sheetNote: 'Worksheet #1 「ワ」 Word' },
+      { id: 'g3_ww_wakame', jp: 'ワカメ', chars: ['ワ', 'カ', 'メ'], hira: 'わかめ', romaji: 'wakame', en: 'Seaweed (Wakame)', emoji: '🌿', group: 'wa_words', sheetNote: 'Worksheet #1 「ワ」 Word' },
+      { id: 'g3_ww_waffuru', jp: 'ワッフル', chars: ['ワ', 'ッ', 'フ', 'ル'], hira: 'わっふる', romaji: 'waffuru', en: 'Waffle', emoji: '🧇', group: 'wa_words', sheetNote: 'Worksheet #1 「ワ」 Word' }
+    ];
+
+    /* =========================================================================
+       1D. 3RD GRADE KANJI STROKE & KUN/ON READING SWITCH DOJO
+           Includes HW #14 Kanji (日・本・文) + Core 3rd-Grade Kanji (年・月・木・山・川)
+       ========================================================================= */
+
+    const G3_KANJI_CHARS = [
+      {
+        id: 'g3_k_nichi',
+        char: '日',
+        wordJp: '日本ご',
+        maskedWord: '【 ？ 】本ご',
+        hira: 'にほんご',
+        readingLabel: 'に・にち / ひ',
+        romaji: 'nihongo',
+        en: 'Sun / Day / Japan',
+        emoji: '☀️',
+        tip: '1: Left vertical down. 2: Top across + right vertical down in one bent corner. 3: Middle bar. 4: Bottom closing bar!',
+        strokes: [
+          [[29, 18], [29, 84]],
+          [[29, 18], [71, 18], [71, 84]],
+          [[30, 50], [70, 50]],
+          [[30, 83], [71, 83]]
+        ],
+        switches: [
+          { type: 'On Reading (に)', word: '【日】本ご', plainWord: '日本ご', kana: 'にほんご', romaji: 'nihongo', en: 'Japanese language (HW #14.2!)', distractors: ['ひほんご', 'びほんご', 'かほんご'] },
+          { type: 'Kun Reading (ひ)', word: 'はれの【日】', plainWord: 'はれの日', kana: 'はれのひ', romaji: 'hare no hi', en: 'Sunny day', distractors: ['はれのにち', 'はれのび', 'はれのか'] }
+        ]
+      },
+      {
+        id: 'g3_k_hon',
+        char: '本',
+        wordJp: '日本ご・え本',
+        maskedWord: '日【 ？ 】ご',
+        hira: 'にほんご',
+        readingLabel: 'ほん / もと',
+        romaji: 'hon',
+        en: 'Book / Origin',
+        emoji: '📖',
+        tip: 'Draw a Tree 木 first (1: bar, 2: tall trunk, 3: left branch, 4: right branch), then add the short root bar (#5) near the bottom!',
+        strokes: [
+          [[18, 34], [82, 34]],
+          [[50, 13], [50, 90]],
+          [[49, 35], [33, 59], [16, 77]],
+          [[51, 35], [68, 59], [85, 77]],
+          [[33, 69], [67, 69]]
+        ],
+        switches: [
+          { type: 'On Reading (ほん)', word: 'え【本】', plainWord: 'え本', kana: 'えほん', romaji: 'ehon', en: 'Picture book', distractors: ['えもと', 'えぼん', 'えき'] },
+          { type: 'Kun Reading (もと)', word: '山【本】さん', plainWord: '山本さん', kana: 'やまもとさん', romaji: 'Yamamoto-san', en: 'Mr./Ms. Yamamoto', distractors: ['やまほんさん', 'さんほんさん', 'やまきさん'] }
+        ]
+      },
+      {
+        id: 'g3_k_bun',
+        char: '文',
+        wordJp: 'ただしい文',
+        maskedWord: 'ただしい【 ？ 】',
+        hira: 'ただしいぶん',
+        readingLabel: 'ぶん・も / ふみ',
+        romaji: 'bun',
+        en: 'Sentence / Writing',
+        emoji: '📝',
+        tip: '1: Short top-center tick. 2: Wide horizontal bar. 3: Sweep from upper-right to bottom-left. 4: Crossing sweep to bottom-right!',
+        strokes: [
+          [[50, 14], [50, 29]],
+          [[16, 31], [84, 31]],
+          [[67, 32], [51, 62], [21, 87]],
+          [[31, 41], [54, 65], [82, 87]]
+        ],
+        switches: [
+          { type: 'On Reading (ぶん)', word: 'ただしい【文】', plainWord: 'ただしい文', kana: 'ただしいぶん', romaji: 'tadashii bun', en: 'Correct sentence (HW #14.1 #3!)', distractors: ['ただしいもじ', 'ただしいふみ', 'ただしいほん'] },
+          { type: 'On Reading (も)', word: '【文】じ', plainWord: '文じ', kana: 'もじ', romaji: 'moji', en: 'Letter / Character', distractors: ['ぶんじ', 'ふみじ', 'ほんじ'] }
+        ]
+      },
+      {
+        id: 'g3_k_nen',
+        char: '年',
+        wordJp: 'らい年・ウマ年',
+        maskedWord: 'らい【 ？ 】',
+        hira: 'らいねん',
+        readingLabel: 'ねん / とし・どし',
+        romaji: 'nen / toshi',
+        en: 'Year / Grade',
+        emoji: '🗓️',
+        tip: 'Kakijun secret: 1: Left slant ノ. 2: Top bar. 3: Middle bar. 4: Short left vertical. 5: Wide lower bar. 6: Tall center vertical LAST!',
+        strokes: [
+          [[36, 13], [20, 36]],
+          [[33, 25], [77, 25]],
+          [[27, 44], [75, 44]],
+          [[30, 44], [30, 64]],
+          [[14, 65], [87, 65]],
+          [[55, 25], [55, 91]]
+        ],
+        switches: [
+          { type: 'On Reading (ねん)', word: 'らい【年】', plainWord: 'らい年', kana: 'らいねん', romaji: 'rainen', en: 'Next year (HW #14.1 #3!)', distractors: ['らいとし', 'らいどし', 'らいがつ'] },
+          { type: 'Kun Reading (どし)', word: 'ウマ【年】', plainWord: 'ウマ年', kana: 'うまどし', romaji: 'umadoshi', en: 'Year of the Horse (HW #14.1 #3!)', distractors: ['うまねん', 'うまがつ', 'うまび'] }
+        ]
+      },
+      {
+        id: 'g3_k_tsuki',
+        char: '月',
+        wordJp: '一月・お月さま',
+        maskedWord: '一【 ？ 】',
+        hira: 'いちがつ',
+        readingLabel: 'がつ・げつ / つき',
+        romaji: 'gatsu / tsuki',
+        en: 'Month / Moon',
+        emoji: '🌙',
+        tip: '1: Left vertical curving left at the bottom. 2: Top across + right vertical down. 3: Upper inner bar. 4: Lower inner bar!',
+        strokes: [
+          [[33, 17], [33, 60], [27, 77], [19, 89]],
+          [[33, 17], [69, 17], [69, 85], [60, 80]],
+          [[34, 40], [68, 40]],
+          [[33, 60], [68, 60]]
+        ],
+        switches: [
+          { type: 'On Reading (がつ)', word: '一【月】', plainWord: '一月', kana: 'いちがつ', romaji: 'ichigatsu', en: 'January (Due 1/4!)', distractors: ['いちつき', 'ひとつき', 'いちげつ'] },
+          { type: 'Kun Reading (つき)', word: 'お【月】さま', plainWord: 'お月さま', kana: 'おつきさま', romaji: 'otsukisama', en: 'The Moon', distractors: ['おがつさま', 'おげつさま', 'おひさま'] }
+        ]
+      },
+      {
+        id: 'g3_k_ki',
+        char: '木',
+        wordJp: '木・木ようび',
+        maskedWord: '大きな【 ？ 】',
+        hira: 'おおきなき',
+        readingLabel: 'き / もく',
+        romaji: 'ki / moku',
+        en: 'Tree / Wood',
+        emoji: '🌲',
+        tip: '1: Horizontal bar. 2: Tall center trunk straight down. 3: Left branch sweeping down-left. 4: Right branch sweeping down-right!',
+        strokes: [
+          [[18, 37], [82, 37]],
+          [[50, 14], [50, 90]],
+          [[49, 38], [33, 63], [16, 82]],
+          [[51, 38], [68, 63], [85, 82]]
+        ],
+        switches: [
+          { type: 'Kun Reading (き)', word: '大きな【木】', plainWord: '大きな木', kana: 'おおきなき', romaji: 'ookina ki', en: 'Big tree', distractors: ['おおきなもく', 'おおきなほん', 'おおきなやま'] },
+          { type: 'On Reading (もく)', word: '【木】ようび', plainWord: '木ようび', kana: 'もくようび', romaji: 'mokuyoubi', en: 'Thursday', distractors: ['きようび', 'ほんようび', 'げつようび'] }
+        ]
+      },
+      {
+        id: 'g3_k_yama',
+        char: '山',
+        wordJp: '山・ふじ山',
+        maskedWord: 'ゆきの【 ？ 】',
+        hira: 'ゆきのやま',
+        readingLabel: 'やま / さん',
+        romaji: 'yama / san',
+        en: 'Mountain',
+        emoji: '⛰️',
+        tip: 'Kakijun secret: Draw the TALL center peak FIRST (#1)! Then #2 goes down the left side & across the bottom. #3 goes down the right side!',
+        strokes: [
+          [[50, 16], [50, 81]],
+          [[22, 43], [22, 82], [78, 82]],
+          [[78, 40], [78, 85]]
+        ],
+        switches: [
+          { type: 'Kun Reading (やま)', word: 'ゆきの【山】', plainWord: 'ゆきの山', kana: 'ゆきのやま', romaji: 'yuki no yama', en: 'Snowy mountain (great for スキー!)', distractors: ['ゆきのさん', 'ゆきのかわ', 'ゆきのき'] },
+          { type: 'On Reading (さん)', word: 'ふじ【山】', plainWord: 'ふじ山', kana: 'ふじさん', romaji: 'Fujisan', en: 'Mt. Fuji', distractors: ['ふじやま', 'ふじかわ', 'ふじほん'] }
+        ]
+      },
+      {
+        id: 'g3_k_kawa',
+        char: '川',
+        wordJp: '川・あまの川',
+        maskedWord: 'きれいな【 ？ 】',
+        hira: 'きれいなかわ',
+        readingLabel: 'かわ / がわ',
+        romaji: 'kawa / gawa',
+        en: 'River',
+        emoji: '🏞️',
+        tip: 'Three flowing streams! 1: Left stream curves gently left at the bottom. 2: Shorter middle stream. 3: Tallest right stream straight down!',
+        strokes: [
+          [[27, 21], [27, 56], [21, 75], [14, 87]],
+          [[51, 24], [51, 77]],
+          [[76, 17], [76, 89]]
+        ],
+        switches: [
+          { type: 'Kun Reading (かわ)', word: 'きれいな【川】', plainWord: 'きれいな川', kana: 'きれいなかわ', romaji: 'kirei na kawa', en: 'Clean river', distractors: ['きれいなやま', 'きれいなせん', 'きれいなき'] },
+          { type: 'Compound Switch (がわ)', word: 'あまの【川】', plainWord: 'あまの川', kana: 'あまのがわ', romaji: 'Amanogawa', en: 'Milky Way (かわ changes to がわ!)', distractors: ['あまのかわ', 'あまのやま', 'あまのさん'] }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       1E. AUDIO-ONLY DICTATION ("LISTEN & DRAW / SPELL" EAR TRAINING)
+           Tests long vowels (ー), small ッ pauses, and tricky Katakana by ear!
+       ========================================================================= */
+
+    const AUDIO_DICTATION_ITEMS = [
+      // Part A: Listen & Draw single Katakana character (no Hiragana shown!)
+      { id: 'g3_ad_draw_wa', kind: 'dict_draw', charId: 'k_wa' },
+      { id: 'g3_ad_draw_shi', kind: 'dict_draw', charId: 'k_shi' },
+      { id: 'g3_ad_draw_tsu', kind: 'dict_draw', charId: 'k_tsu' },
+      { id: 'g3_ad_draw_so', kind: 'dict_draw', charId: 'k_so' },
+      { id: 'g3_ad_draw_chi', kind: 'dict_draw', charId: 'k_chi' },
+      { id: 'g3_ad_draw_ta', kind: 'dict_draw', charId: 'k_ta' },
+
+      // Part B: Listen & Spell full Katakana words (features long ー & small ッ!)
+      {
+        id: 'g3_ad_spell_kangaruu',
+        kind: 'dict_spell',
+        jp: 'カンガルー',
+        hira: 'かんがるー',
+        romaji: 'kangaruu',
+        en: 'Kangaroo',
+        emoji: '🦘',
+        tokens: ['カ', 'ン', 'ガ', 'ル', 'ー'],
+        distractors: ['ソ', 'ッ', 'レ'],
+        earTip: 'Long bar 「ー」 stretches the final "ruu" sound in カンガルー!'
+      },
+      {
+        id: 'g3_ad_spell_waffuru',
+        kind: 'dict_spell',
+        jp: 'ワッフル',
+        hira: 'わっふる',
+        romaji: 'waffuru',
+        en: 'Waffle',
+        emoji: '🧇',
+        tokens: ['ワ', 'ッ', 'フ', 'ル'],
+        distractors: ['ツ', 'ー', 'ウ'],
+        earTip: 'Did you hear the little bounce? Small 「ッ」 makes the double "ff" pause in ワッフル!'
+      },
+      {
+        id: 'g3_ad_spell_wanpiisu',
+        kind: 'dict_spell',
+        jp: 'ワンピース',
+        hira: 'わんぴーす',
+        romaji: 'wanpiisu',
+        en: 'One-piece Dress',
+        emoji: '👗',
+        tokens: ['ワ', 'ン', 'ピ', 'ー', 'ス'],
+        distractors: ['ソ', 'ッ', 'ヒ'],
+        earTip: '「ン」 is the "n" in "wan", and 「ー」 stretches "pii" in ワンピース!'
+      },
+      {
+        id: 'g3_ad_spell_sakkaa',
+        kind: 'dict_spell',
+        jp: 'サッカー',
+        hira: 'さっかー',
+        romaji: 'sakkaa',
+        en: 'Soccer',
+        emoji: '⚽',
+        tokens: ['サ', 'ッ', 'カ', 'ー'],
+        distractors: ['ツ', 'セ', 'ガ'],
+        earTip: 'Combo ear check! Small 「ッ」 makes the "kk" pause AND 「ー」 stretches "kaa" in サッカー!'
+      },
+      {
+        id: 'g3_ad_spell_seetaa',
+        kind: 'dict_spell',
+        jp: 'セーター',
+        hira: 'せーたー',
+        romaji: 'seetaa',
+        en: 'Sweater',
+        emoji: '🧥',
+        tokens: ['セ', 'ー', 'タ', 'ー'],
+        distractors: ['サ', 'ッ', 'ダ'],
+        earTip: 'Two long vowel bars 「ー」 stretch both "see" and "taa" in セーター!'
+      },
+      {
+        id: 'g3_ad_spell_chiizu',
+        kind: 'dict_spell',
+        jp: 'チーズ',
+        hira: 'ちーず',
+        romaji: 'chiizu',
+        en: 'Cheese',
+        emoji: '🧀',
+        tokens: ['チ', 'ー', 'ズ'],
+        distractors: ['テ', 'ス', 'ッ'],
+        earTip: 'Long bar 「ー」 stretches "chii" in チーズ!'
+      },
+      {
+        id: 'g3_ad_spell_hitsuji',
+        kind: 'dict_spell',
+        jp: 'ヒツジ',
+        hira: 'ひつじ',
+        romaji: 'hitsuji',
+        en: 'Sheep',
+        emoji: '🐑',
+        tokens: ['ヒ', 'ツ', 'ジ'],
+        distractors: ['シ', 'ッ', 'ー'],
+        earTip: 'Big 「ツ」 is a full "tsu" sound (not a pause!) in ヒツジ!'
+      },
+      {
+        id: 'g3_ad_spell_wakame',
+        kind: 'dict_spell',
+        jp: 'ワカメ',
+        hira: 'わかめ',
+        romaji: 'wakame',
+        en: 'Seaweed (Wakame)',
+        emoji: '🌿',
+        tokens: ['ワ', 'カ', 'メ'],
+        distractors: ['ウ', 'ー', 'ッ'],
+        earTip: '3 clean, even beats (wa-ka-me) — no small ッ or long ー needed in ワカメ!'
+      }
+    ];
+
     // Katakana Animal Speller Challenges (Directly matches HW #14.1 Question ②!)
     const ANIMAL_SPELLING_ITEMS = HW14_VOCAB.filter(v => v.group === 'animals').map(v => ({
       id: `sp_${v.id}`,
@@ -839,6 +1334,33 @@
         color: 'from-rose-400 to-pink-500',
         border: 'border-pink-700',
         mode: 'master_mix'
+      },
+      {
+        num: 6,
+        title: 'Lesson 6: Full-Word Katakana Handwriting',
+        subtitle: 'See the Picture, Draw [ウ][マ] • [ヒ][ツ][ジ] • [ワ][ニ] Box-by-Box!',
+        icon: '📝',
+        color: 'from-teal-500 to-emerald-600',
+        border: 'border-emerald-800',
+        mode: 'word_writing'
+      },
+      {
+        num: 7,
+        title: 'Lesson 7: 3rd Grade Kanji & Reading Switch',
+        subtitle: 'Draw 日・本・文・年・月・木・山・川 & Master Kun/On Reading Switches!',
+        icon: '⛩️',
+        color: 'from-indigo-500 to-violet-600',
+        border: 'border-violet-800',
+        mode: 'kanji_dojo'
+      },
+      {
+        num: 8,
+        title: 'Lesson 8: Audio Dictation (Listen & Draw / Spell!)',
+        subtitle: 'Ear Training 🔊 • Hear Katakana, Long Vowels (ー) & Small ッ!',
+        icon: '🎧',
+        color: 'from-cyan-500 to-blue-600',
+        border: 'border-blue-800',
+        mode: 'audio_dictation'
       }
     ];
 
@@ -847,9 +1369,12 @@
         id: 'jan_04_2027_hw14',
         dateLabel: 'Jan 4 (HW #14)',
         title: 'HW #14 • Katakana, Animals & Zodiac',
-        subtitle: '3rd Grade • ワ Words, Animals, サ〜ト Writing & Winter Diary',
+        subtitle: '3rd Grade • ワ Words, Animals, サ〜ト Writing, Kanji & Dictation',
         vocab: HW14_VOCAB,
         katakana: KATAKANA_CHARS,
+        wordWritings: WORD_WRITING_ITEMS,
+        kanjiChars: G3_KANJI_CHARS,
+        dictations: AUDIO_DICTATION_ITEMS,
         spellings: ANIMAL_SPELLING_ITEMS,
         sentences: HW14_SENTENCES,
         writingVocab: HW14_DIARY_VOCAB,
@@ -891,8 +1416,15 @@
 
       playStrokePop(strokeIndex = 0) {
         if (!this.ensureReady()) return;
-        const scale = ['C5', 'D5', 'E5', 'G5'];
+        const scale = ['C5', 'D5', 'E5', 'G5', 'A5'];
         this.synth.triggerAttackRelease(scale[strokeIndex % scale.length], '16n');
+      },
+
+      playBoxComplete() {
+        if (!this.ensureReady()) return;
+        const now = Tone.now();
+        this.synth.triggerAttackRelease('E5', '16n', now);
+        this.synth.triggerAttackRelease('A5', '16n', now + 0.07);
       },
 
       playCorrect() {
@@ -928,14 +1460,14 @@
         });
       },
 
-      speakJapanese(text) {
-        if (!this.enabled || !text) return;
+      speakJapanese(text, rate = 0.85, forceSpeak = false) {
+        if ((!this.enabled && !forceSpeak) || !text) return;
         try {
           if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(text);
             utter.lang = 'ja-JP';
-            utter.rate = 0.85;
+            utter.rate = rate;
             window.speechSynthesis.speak(utter);
           }
         } catch (e) {
@@ -1014,10 +1546,11 @@
     };
 
     /* =========================================================================
-       4. INTERACTIVE KATAKANA WRITING PAD (TEACH & TEST STROKE ENGINE)
+       4. INTERACTIVE WRITING PAD (SINGLE CHAR, KANJI & MULTI-BOX FULL WORDS!)
           - Supports Touch, Stylus & Mouse via Pointer Events
           - "Memory Test" (no ghost outline) tests if student already knows it!
           - "Guided Trace" teaches stroke order & auto-activates after 2 slips!
+          - Multi-Box Word Mode chains 2–5 boxes ([ウ][マ], [ヒ][ツ][ジ], [ワ][ニ])!
        ========================================================================= */
 
     const WritingPad = {
@@ -1027,7 +1560,7 @@
       dpr: 1,
       boundEvents: false,
 
-      // Active question state
+      // Active character state
       charObj: null,
       strokeIndex: 0,
       completedStrokes: [], // Array of user drawn strokes (in 0..100 coords)
@@ -1035,13 +1568,22 @@
       isDrawing: false,
       activePointerId: null,
       showGuide: false,
-      usedGuide: false,     // Tracks if guide/animation was revealed during a Memory Test
+      usedGuide: false,     // Tracks if guide/animation was revealed on current box
       wrongTriesOnStroke: 0,
       totalWrongStrokes: 0,
       finished: false,
       animating: false,
       animFrameId: null,
+      boxTransitionTimer: null,
       onCompleteCallback: null,
+      isAudioDictation: false,
+
+      // Multi-Box Full-Word state (null when drawing a single character)
+      wordSequence: null,
+      wordBoxIndex: 0,
+      wordStartGuided: false,
+      wordUsedGuideAny: false,
+      wordTotalSlips: 0,
 
       init() {
         this.canvas = document.getElementById('writing-canvas');
@@ -1068,9 +1610,41 @@
         this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       },
 
-      loadCharacter(charObj, startGuided, onComplete) {
+      loadCharacter(charObj, startGuided, onComplete, opts = {}) {
         this.init();
         this.stopAnimation();
+        this.wordSequence = null;
+        this.wordBoxIndex = 0;
+        this.wordStartGuided = false;
+        this.wordUsedGuideAny = false;
+        this.wordTotalSlips = 0;
+        this.isAudioDictation = !!opts.isAudioDictation;
+        this.onCompleteCallback = onComplete;
+
+        const boxesEl = document.getElementById('writing-word-boxes');
+        if (boxesEl) boxesEl.classList.add('hidden');
+
+        this._setupSingleBox(charObj, !!startGuided);
+      },
+
+      loadWordSequence(charObjs, startGuided, onComplete) {
+        this.init();
+        this.stopAnimation();
+        this.wordSequence = charObjs;
+        this.wordBoxIndex = 0;
+        this.wordStartGuided = !!startGuided;
+        this.wordUsedGuideAny = !!startGuided;
+        this.wordTotalSlips = 0;
+        this.isAudioDictation = false;
+        this.onCompleteCallback = onComplete;
+
+        const boxesEl = document.getElementById('writing-word-boxes');
+        if (boxesEl) boxesEl.classList.remove('hidden');
+
+        this._setupSingleBox(this.wordSequence[0], !!startGuided);
+      },
+
+      _setupSingleBox(charObj, startGuided) {
         this.charObj = charObj;
         this.strokeIndex = 0;
         this.completedStrokes = [];
@@ -1082,22 +1656,78 @@
         this.wrongTriesOnStroke = 0;
         this.totalWrongStrokes = 0;
         this.finished = false;
-        this.onCompleteCallback = onComplete;
 
         this.updateUI();
-        this.setCoachMessage(
-          this.showGuide
-            ? `Start at the pulsing green dot (1) and follow the arrow!`
-            : `Can you write 「${charObj.char}」 (${charObj.romaji}) from memory? (${charObj.strokes.length} strokes)`,
-          'neutral'
-        );
+        this.renderWordBoxes();
+
+        if (this.wordSequence) {
+          const boxLabel = `Box ${this.wordBoxIndex + 1} of ${this.wordSequence.length}`;
+          this.setCoachMessage(
+            this.showGuide
+              ? `${boxLabel}: Trace 「${charObj.char}」 starting at the green dot (1)!`
+              : `${boxLabel}: Draw Katakana #${this.wordBoxIndex + 1} from memory! (${charObj.strokes.length} stroke${charObj.strokes.length > 1 ? 's' : ''})`,
+            'neutral'
+          );
+        } else if (this.isAudioDictation) {
+          this.setCoachMessage(
+            this.showGuide
+              ? `Trace starting at the green dot (1) along the dashed line!`
+              : `🎧 Listen to the sound and draw the Katakana from memory! (${charObj.strokes.length} strokes)`,
+            'neutral'
+          );
+        } else {
+          this.setCoachMessage(
+            this.showGuide
+              ? `Start at the green dot (1) and follow the arrow!`
+              : `Can you write it from memory? (${charObj.strokes.length} stroke${charObj.strokes.length > 1 ? 's' : ''})`,
+            'neutral'
+          );
+        }
         this.redraw();
+      },
+
+      renderWordBoxes() {
+        const boxesEl = document.getElementById('writing-word-boxes');
+        if (!boxesEl || !this.wordSequence) return;
+
+        boxesEl.innerHTML = this.wordSequence.map((cObj, idx) => {
+          const isDone = idx < this.wordBoxIndex || (idx === this.wordBoxIndex && this.finished);
+          const isActive = idx === this.wordBoxIndex && !this.finished;
+
+          if (isDone) {
+            return `
+              <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-emerald-800 font-jp font-extrabold text-xl sm:text-2xl flex items-center justify-center shadow-sm animate-pop">
+                ${cObj.char}
+                <span class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-emerald-500 text-white text-[10px] font-sans font-bold flex items-center justify-center shadow">✓</span>
+              </div>
+            `;
+          }
+          if (isActive) {
+            const label = this.showGuide ? cObj.char : '?';
+            const textCls = this.showGuide ? 'text-amber-500/70' : 'text-emerald-600';
+            return `
+              <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white border-2 border-emerald-500 ring-4 ring-emerald-200 ${textCls} font-jp font-extrabold text-xl sm:text-2xl flex items-center justify-center shadow-sm">
+                ${label}
+                <span class="absolute -bottom-2 px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[9px] font-display font-bold">Box ${idx + 1}</span>
+              </div>
+            `;
+          }
+          return `
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 text-slate-300 font-display font-bold text-base flex items-center justify-center">
+              ${idx + 1}
+            </div>
+          `;
+        }).join('');
       },
 
       stopAnimation() {
         if (this.animFrameId) {
           cancelAnimationFrame(this.animFrameId);
           this.animFrameId = null;
+        }
+        if (this.boxTransitionTimer) {
+          clearTimeout(this.boxTransitionTimer);
+          this.boxTransitionTimer = null;
         }
         this.animating = false;
       },
@@ -1128,7 +1758,7 @@
         const last = this.currentPoints[this.currentPoints.length - 1];
         const dx = pt[0] - last[0];
         const dy = pt[1] - last[1];
-        if (dx * dx + dy * dy >= 1.2) {
+        if (dx * dx + dy * dy >= 1.1) {
           this.currentPoints.push(pt);
           this.redraw();
         }
@@ -1143,14 +1773,17 @@
         const pts = this.currentPoints;
         this.currentPoints = [];
 
+        const expectedStroke = this.charObj.strokes[this.strokeIndex];
+        const rLen = this.polylineLength(expectedStroke);
         const userLen = this.polylineLength(pts);
-        if (pts.length < 2 || userLen < 7) {
+        const minTapLen = rLen <= 18 ? 3.0 : 5.5;
+
+        if (pts.length < 2 || userLen < minTapLen) {
           // Ignore tiny accidental tap without penalty
           this.redraw();
           return;
         }
 
-        const expectedStroke = this.charObj.strokes[this.strokeIndex];
         const result = this.evaluateStroke(pts, expectedStroke);
 
         if (result.ok) {
@@ -1163,19 +1796,52 @@
 
           if (this.strokeIndex >= this.charObj.strokes.length) {
             this.finished = true;
-            const passedMemoryFirstTry = !this.usedGuide && this.totalWrongStrokes <= 1;
-            this.setCoachMessage(
-              passedMemoryFirstTry
-                ? `🌟 Amazing memory! You wrote ${this.charObj.char} all by yourself!`
-                : `✨ Great job tracing ${this.charObj.char}! Next we'll test it from memory!`,
-              'success'
-            );
-            if (this.onCompleteCallback) {
-              this.onCompleteCallback(passedMemoryFirstTry, this.usedGuide);
+            if (this.usedGuide) this.wordUsedGuideAny = true;
+            this.wordTotalSlips += this.totalWrongStrokes;
+            this.renderWordBoxes();
+
+            // Check if there are more character boxes in a Multi-Box Full Word!
+            if (this.wordSequence && this.wordBoxIndex < this.wordSequence.length - 1) {
+              SoundFX.playBoxComplete();
+              this.setCoachMessage(
+                `✨ Nice 「${this.charObj.char}」! Moving to Box ${this.wordBoxIndex + 2} of ${this.wordSequence.length}...`,
+                'success'
+              );
+              this.boxTransitionTimer = setTimeout(() => {
+                this.boxTransitionTimer = null;
+                this.wordBoxIndex += 1;
+                this._setupSingleBox(this.wordSequence[this.wordBoxIndex], this.wordStartGuided);
+              }, 430);
+            } else if (this.wordSequence) {
+              const fullWord = this.wordSequence.map(c => c.char).join('');
+              const allowedWordSlips = Math.max(1, this.wordSequence.length);
+              const passedWordMemory = !this.wordUsedGuideAny && this.wordTotalSlips <= allowedWordSlips;
+              this.setCoachMessage(
+                passedWordMemory
+                  ? `🌟 Amazing! You wrote 「${fullWord}」 from memory box-by-box!`
+                  : `✨ Great job writing 「${fullWord}」! We'll try it from memory at the end!`,
+                'success'
+              );
+              if (this.onCompleteCallback) {
+                this.onCompleteCallback(passedWordMemory, this.wordUsedGuideAny);
+              }
+            } else {
+              const allowedSlips = this.charObj.strokes.length >= 6 ? 2 : 1;
+              const passedMemoryFirstTry = !this.usedGuide && this.totalWrongStrokes <= allowedSlips;
+              this.setCoachMessage(
+                passedMemoryFirstTry
+                  ? `🌟 Amazing memory! You wrote 「${this.charObj.char}」 all by yourself!`
+                  : `✨ Great job writing 「${this.charObj.char}」! Next we'll test it from memory!`,
+                'success'
+              );
+              if (this.onCompleteCallback) {
+                this.onCompleteCallback(passedMemoryFirstTry, this.usedGuide);
+              }
             }
           } else {
+            const boxPrefix = this.wordSequence ? `Box ${this.wordBoxIndex + 1}: ` : '';
             this.setCoachMessage(
-              `Nice! Now draw Stroke ${this.strokeIndex + 1} of ${this.charObj.strokes.length}.`,
+              `${boxPrefix}Nice! Now draw Stroke ${this.strokeIndex + 1} of ${this.charObj.strokes.length}.`,
               'success'
             );
           }
@@ -1194,7 +1860,9 @@
           if (!this.showGuide && this.wrongTriesOnStroke >= 2) {
             this.showGuide = true;
             this.usedGuide = true;
+            this.wordUsedGuideAny = true;
             this.updateUI();
+            this.renderWordBoxes();
             this.setCoachMessage(
               `Let's learn it together! Trace from the green dot (${this.strokeIndex + 1}) along the guide.`,
               'hint'
@@ -1261,6 +1929,23 @@
         const uLen = this.polylineLength(userRaw);
         const rLen = this.polylineLength(refRaw);
 
+        // Special handling for handakuten maru circle (゜ in ピ) where start and end meet!
+        const rStartEndDist = Math.hypot(r[N - 1][0] - r[0][0], r[N - 1][1] - r[0][1]);
+        if (rStartEndDist < 8 && rLen >= 14) {
+          const uCentLoop = this.centroid(u);
+          const rCentLoop = this.centroid(r);
+          const centDist = Math.hypot(uCentLoop[0] - rCentLoop[0], uCentLoop[1] - rCentLoop[1]);
+          if (centDist <= 24 && uLen >= 7 && uLen <= 70) {
+            return { ok: true };
+          }
+          return {
+            ok: false,
+            hint: 'Draw the little maru circle (゜) in the top-right corner!'
+          };
+        }
+
+        const isShortDot = rLen <= 18;
+
         // 1. Check overall start->end direction vector
         const uVec = [u[N - 1][0] - u[0][0], u[N - 1][1] - u[0][1]];
         const rVec = [r[N - 1][0] - r[0][0], r[N - 1][1] - r[0][1]];
@@ -1271,26 +1956,26 @@
         // Check if drawn in exact reverse direction
         const rRev = [...r].reverse();
         let revDist = 0;
-        for (let i = 0; i < N; i++) {
-          revDist += Math.hypot(u[i][0] - rRev[i][0], u[i][1] - rRev[i][1]);
-        }
-        revDist /= N;
-
         let rawDist = 0;
         for (let i = 0; i < N; i++) {
+          revDist += Math.hypot(u[i][0] - rRev[i][0], u[i][1] - rRev[i][1]);
           rawDist += Math.hypot(u[i][0] - r[i][0], u[i][1] - r[i][1]);
         }
+        revDist /= N;
         rawDist /= N;
 
-        if (cosSim < -0.25 && revDist < rawDist * 0.85) {
-          if (this.charObj.char === 'シ' && this.strokeIndex === 2) {
-            return { ok: false, hint: 'Watch out! Stroke 3 of シ sweeps UP from the bottom-left!' };
+        if (!isShortDot && cosSim < -0.25 && revDist < rawDist * 0.85) {
+          if ((this.charObj.char === 'シ' || this.charObj.char === 'ジ') && this.strokeIndex === 2) {
+            return { ok: false, hint: `Watch out! Stroke 3 of ${this.charObj.char} sweeps UP ↗ from the bottom-left!` };
           }
-          if (this.charObj.char === 'ツ' && this.strokeIndex === 2) {
-            return { ok: false, hint: 'Watch out! Stroke 3 of ツ sweeps DOWN from the top-right!' };
+          if ((this.charObj.char === 'ツ' || this.charObj.char === 'ッ') && this.strokeIndex === 2) {
+            return { ok: false, hint: `Watch out! Stroke 3 of ${this.charObj.char} sweeps DOWN ↙ from the top-right!` };
           }
-          if (this.charObj.char === 'ソ' && this.strokeIndex === 1) {
-            return { ok: false, hint: 'Watch out! Stroke 2 of ソ sweeps DOWN from the top-right!' };
+          if ((this.charObj.char === 'ソ' || this.charObj.char === 'ゾ') && this.strokeIndex === 1) {
+            return { ok: false, hint: `Watch out! Stroke 2 of ${this.charObj.char} sweeps DOWN ↙ from the top-right!` };
+          }
+          if (this.charObj.char === 'ン' && this.strokeIndex === 1) {
+            return { ok: false, hint: 'Watch out! Stroke 2 of ン sweeps UP ↗ from the bottom-left!' };
           }
           if (this.charObj.char === 'チ' && this.strokeIndex === 0) {
             return { ok: false, hint: 'Pro tip! Top Stroke 1 of チ sweeps from RIGHT to LEFT!' };
@@ -1301,14 +1986,14 @@
           };
         }
 
-        // 2. Check stroke length ratio (forgiving for kids, catches partial strokes on bent paths)
-        const minRatio = rLen < 32 ? 0.42 : 0.55;
-        const maxRatio = rLen < 32 ? 2.25 : 1.85;
+        // 2. Check stroke length ratio (forgiving for kids & short dakuten/kanji ticks)
+        const minRatio = isShortDot ? 0.25 : (rLen < 34 ? 0.42 : 0.52);
+        const maxRatio = isShortDot ? 3.1 : (rLen < 34 ? 2.3 : 1.85);
         if (uLen < rLen * minRatio) {
           return {
             ok: false,
             hint: refRaw.length > 2
-              ? `Keep going! Draw all of Stroke ${this.strokeIndex + 1} in one smooth motion.`
+              ? `Keep going around the corner! Draw all of Stroke ${this.strokeIndex + 1} in one motion.`
               : `Make Stroke ${this.strokeIndex + 1} a little longer!`
           };
         }
@@ -1322,7 +2007,7 @@
         // 3. Translation-clamped shape distance (gives natural centering leeway in Memory Mode)
         const uCent = this.centroid(u);
         const rCent = this.centroid(r);
-        const maxShift = this.showGuide ? 10 : 17;
+        const maxShift = this.showGuide ? 11 : 17;
         const shiftX = Math.max(-maxShift, Math.min(maxShift, rCent[0] - uCent[0]));
         const shiftY = Math.max(-maxShift, Math.min(maxShift, rCent[1] - uCent[1]));
 
@@ -1338,10 +2023,11 @@
         const startDist = Math.hypot((u[0][0] + shiftX) - r[0][0], (u[0][1] + shiftY) - r[0][1]);
         const endDist = Math.hypot((u[N - 1][0] + shiftX) - r[N - 1][0], (u[N - 1][1] + shiftY) - r[N - 1][1]);
 
-        const avgLimit = this.showGuide ? 18 : 21;
-        const endLimit = this.showGuide ? 25 : 29;
+        const minCos = isShortDot ? 0.10 : 0.35;
+        const avgLimit = this.showGuide ? 18.5 : 21.5;
+        const endLimit = this.showGuide ? 26 : 30;
 
-        if (cosSim >= 0.38 && shiftedDist <= avgLimit && startDist <= endLimit && endDist <= endLimit && maxPtDist <= 34) {
+        if (cosSim >= minCos && shiftedDist <= avgLimit && startDist <= endLimit && endDist <= endLimit && maxPtDist <= 35) {
           return { ok: true };
         }
 
@@ -1362,11 +2048,13 @@
         this.showGuide = !this.showGuide;
         if (this.showGuide) {
           this.usedGuide = true;
-          this.setCoachMessage(`Follow the green dot (${this.strokeIndex + 1})! ${this.charObj.tip}`, 'hint');
+          this.wordUsedGuideAny = true;
+          this.setCoachMessage(`Follow the green dot (${this.strokeIndex + 1})! ${this.charObj.tip || ''}`, 'hint');
         } else {
           this.setCoachMessage(`Guide hidden — draw Stroke ${this.strokeIndex + 1}!`, 'neutral');
         }
         this.updateUI();
+        this.renderWordBoxes();
         this.redraw();
       },
 
@@ -1379,7 +2067,7 @@
         this.currentPoints = [];
         this.wrongTriesOnStroke = 0;
         this.updateUI();
-        this.setCoachMessage(`Canvas cleared! Start with Stroke 1.`, 'neutral');
+        this.setCoachMessage(`Box cleared! Start with Stroke 1.`, 'neutral');
         this.redraw();
       },
 
@@ -1389,11 +2077,15 @@
         this.stopAnimation();
         // Watching the stroke demo counts as using the teaching guide
         this.usedGuide = true;
+        this.wordUsedGuideAny = true;
         this.showGuide = true;
         this.updateUI();
-        SoundFX.speakJapanese(this.charObj.hira);
+        this.renderWordBoxes();
+        if (this.charObj.hira && !this.charObj.hira.includes('(')) {
+          SoundFX.speakJapanese(this.charObj.hira);
+        }
 
-        const strokes = this.charObj.strokes.map(s => this.resample(s, 30));
+        const strokes = this.charObj.strokes.map(s => this.resample(s, 26));
         let sIdx = 0;
         let ptIdx = 1;
         this.animating = true;
@@ -1406,18 +2098,15 @@
           const ctx = this.ctx;
           const scale = this.size / 100;
 
-          // Draw previous demo strokes
           for (let i = 0; i < sIdx; i++) {
-            this.drawSmoothPath(ctx, strokes[i], scale, '#0ea5e9', 11);
+            this.drawSmoothPath(ctx, strokes[i], scale, '#0ea5e9', 10.5);
           }
-          // Draw active animated stroke
           const partial = strokes[sIdx].slice(0, ptIdx + 1);
-          this.drawSmoothPath(ctx, partial, scale, '#f59e0b', 12);
+          this.drawSmoothPath(ctx, partial, scale, '#f59e0b', 11.5);
 
-          // Brush tip circle
           const tip = partial[partial.length - 1];
           ctx.beginPath();
-          ctx.arc(tip[0] * scale, tip[1] * scale, 7, 0, Math.PI * 2);
+          ctx.arc(tip[0] * scale, tip[1] * scale, 6.5, 0, Math.PI * 2);
           ctx.fillStyle = '#f59e0b';
           ctx.fill();
 
@@ -1447,26 +2136,42 @@
         const guideBtn = document.getElementById('btn-writing-guide');
         const dotsEl = document.getElementById('writing-stroke-dots');
 
-        if (!this.usedGuide) {
+        const anyGuided = this.wordSequence ? (this.usedGuide || this.wordUsedGuideAny) : this.usedGuide;
+        if (!anyGuided) {
           modePill.textContent = '🧠 Memory Test';
-          modePill.className = 'text-xs font-display font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700';
+          modePill.className = 'text-xs font-display font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 shrink-0';
         } else {
           modePill.textContent = '👀 Guided Trace';
-          modePill.className = 'text-xs font-display font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+          modePill.className = 'text-xs font-display font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 shrink-0';
         }
 
         guideBtn.textContent = this.showGuide ? '🙈 Hide Guide' : '👀 Show Guide';
 
         const total = this.charObj.strokes.length;
-        dotsEl.innerHTML = Array.from({ length: total }, (_, i) => {
-          if (i < this.strokeIndex) {
-            return `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white font-display font-bold text-xs flex items-center justify-center shadow-sm">✓</span>`;
-          }
-          if (i === this.strokeIndex) {
-            return `<span class="w-6 h-6 rounded-full bg-emerald-100 border-2 border-emerald-500 text-emerald-800 font-display font-bold text-xs flex items-center justify-center">${i + 1}</span>`;
-          }
-          return `<span class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 font-display font-bold text-xs flex items-center justify-center">${i + 1}</span>`;
-        }).join('');
+        if (total <= 7) {
+          dotsEl.innerHTML = Array.from({ length: total }, (_, i) => {
+            if (i < this.strokeIndex) {
+              return `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white font-display font-bold text-xs flex items-center justify-center shadow-sm">✓</span>`;
+            }
+            if (i === this.strokeIndex) {
+              return `<span class="w-6 h-6 rounded-full bg-emerald-100 border-2 border-emerald-500 text-emerald-800 font-display font-bold text-xs flex items-center justify-center">${i + 1}</span>`;
+            }
+            return `<span class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 font-display font-bold text-xs flex items-center justify-center">${i + 1}</span>`;
+          }).join('');
+        } else {
+          const curDisplay = Math.min(this.strokeIndex + 1, total);
+          const doneLabel = this.strokeIndex >= total ? `${total}/${total} ✓` : `Stroke ${curDisplay}/${total}`;
+          const segs = Array.from({ length: total }, (_, i) => {
+            const cls = i < this.strokeIndex ? 'bg-emerald-500' : (i === this.strokeIndex ? 'bg-emerald-500/60' : 'bg-slate-200');
+            return `<span class="h-2 flex-1 rounded-full ${cls}"></span>`;
+          }).join('');
+          dotsEl.innerHTML = `
+            <div class="flex flex-col items-end gap-1 w-full max-w-[150px]">
+              <span class="text-[11px] font-display font-bold text-slate-600">${doneLabel}</span>
+              <div class="flex items-center gap-0.5 w-full">${segs}</div>
+            </div>
+          `;
+        }
       },
 
       setCoachMessage(msg, tone = 'neutral') {
@@ -1697,7 +2402,12 @@
         this.updateHeaderUI();
         if (!document.getElementById('view-lesson').classList.contains('hidden') && !this.session.answered) {
           const q = this.session.questions[this.session.currentIndex];
-          if (q && q.mode === 'writing') {
+          if (q && q.isAudioDictation) {
+            const subEl = document.getElementById('q-prompt-sub');
+            const subText = this.state.showRomaji ? q.promptSub : (q.promptSubNoRomaji || q.promptSub);
+            subEl.textContent = subText || '';
+            subEl.classList.toggle('hidden', !subText);
+          } else if (q && (q.mode === 'writing' || q.mode === 'word_writing')) {
             const subEl = document.getElementById('q-prompt-sub');
             const subText = this.state.showRomaji
               ? q.promptSub
@@ -1784,6 +2494,10 @@
           ...sec.vocab.map(v => v.id),
           ...sec.katakana.map(k => `${k.id}_read`),
           ...sec.katakana.map(k => `${k.id}_write`),
+          ...(sec.wordWritings || []).map(w => w.id),
+          ...(sec.kanjiChars || []).map(k => `${k.id}_write`),
+          ...(sec.kanjiChars || []).flatMap(k => (k.switches || []).map((_, idx) => `${k.id}_sw_${idx}`)),
+          ...(sec.dictations || []).map(d => d.id),
           ...sec.spellings.map(sp => sp.id),
           ...sec.sentences.map(s => s.id)
         ];
@@ -1864,18 +2578,90 @@
           container.appendChild(card);
         });
 
-        // Quick Katakana Writing Dojo + Winter Break Diary Bonus Cards
+        // Quick-Launch Practice Dojos + Winter Break Diary Bonus Cards (Always Unlocked!)
         const bonusBox = document.createElement('div');
         bonusBox.className = 'mt-3 pt-4 border-t-2 border-dashed border-emerald-200 space-y-3';
         bonusBox.innerHTML = `
-          <!-- Interactive Writing Quick-Launch -->
+          <!-- 1. Multi-Box Full-Word Katakana Handwriting Quick-Launch -->
+          <div class="bg-teal-50/85 border-2 border-teal-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-white border-2 border-teal-200 flex items-center justify-center text-2xl shrink-0">📝</div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-display font-bold text-base sm:text-lg text-teal-900">Full-Word Handwriting ([ウ][マ] • [ヒ][ツ][ジ] • [ワ][ニ])</span>
+                  <span class="text-[11px] font-bold uppercase bg-teal-200 text-teal-900 px-2 py-0.5 rounded-full">New!</span>
+                </div>
+                <p class="text-xs sm:text-sm text-teal-800 font-medium mt-0.5">
+                  See the picture and write whole Katakana animal names &amp; 「ワ」 words box-by-box—just like Q① and Q② on paper!
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button onclick="app.startCustomWordWritingSession(true)" class="btn-3d flex-1 bg-white hover:bg-teal-100 text-teal-800 font-display font-bold py-2.5 px-4 rounded-xl border-2 border-teal-300 border-b-4 text-sm">
+                👀 Trace Full Words (Guided)
+              </button>
+              <button onclick="app.startCustomWordWritingSession(false)" class="btn-3d flex-1 bg-gradient-to-r from-teal-500 to-emerald-600 hover:brightness-105 text-white font-display font-bold py-2.5 px-4 rounded-xl border-2 border-emerald-800 border-b-4 text-sm">
+                🧠 Write Words From Memory
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. 3rd Grade Kanji Stroke & Kun/On Reading Switch Dojo Quick-Launch -->
+          <div class="bg-indigo-50/85 border-2 border-indigo-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-white border-2 border-indigo-200 flex items-center justify-center text-2xl shrink-0">⛩️</div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-display font-bold text-base sm:text-lg text-indigo-900">3rd Grade Kanji &amp; Kun/On Switch Dojo</span>
+                  <span class="text-[11px] font-bold uppercase bg-indigo-200 text-indigo-800 px-2 py-0.5 rounded-full">8 Kanji</span>
+                </div>
+                <p class="text-xs sm:text-sm text-indigo-800 font-medium mt-0.5">
+                  Draw <span class="font-jp font-bold">日・本・文・年・月・木・山・川</span> and practice how Kanji switch sounds in real words (like <span class="font-jp font-bold">らい年</span> vs <span class="font-jp font-bold">ウマ年</span>)!
+                </p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button onclick="app.startCustomKanjiWritingSession(true)" class="btn-3d bg-white hover:bg-indigo-100 text-indigo-800 font-display font-bold py-2.5 px-3 rounded-xl border-2 border-indigo-300 border-b-4 text-xs sm:text-sm">
+                👀 Teach Strokes
+              </button>
+              <button onclick="app.startCustomKanjiWritingSession(false)" class="btn-3d bg-gradient-to-r from-indigo-500 to-violet-600 hover:brightness-105 text-white font-display font-bold py-2.5 px-3 rounded-xl border-2 border-violet-800 border-b-4 text-xs sm:text-sm">
+                🧠 Kanji Memory
+              </button>
+              <button onclick="app.startCustomKanjiSwitchSession()" class="btn-3d bg-violet-50 hover:bg-violet-100 text-violet-800 font-display font-bold py-2.5 px-3 rounded-xl border-2 border-violet-300 border-b-4 text-xs sm:text-sm">
+                🔄 Kun/On Quiz
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Audio-Only Dictation ("Listen & Draw / Spell") Quick-Launch -->
+          <div class="bg-sky-50/90 border-2 border-sky-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-white border-2 border-sky-200 flex items-center justify-center text-2xl shrink-0">🎧</div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-display font-bold text-base sm:text-lg text-sky-900">Audio-Only Dictation (Listen &amp; Draw / Spell)</span>
+                  <span class="text-[11px] font-bold uppercase bg-sky-200 text-sky-800 px-2 py-0.5 rounded-full">🔊 Ear Training</span>
+                </div>
+                <p class="text-xs sm:text-sm text-sky-800 font-medium mt-0.5">
+                  Listen to spoken Japanese without Hiragana hints—draw the Katakana or spell words with long vowels (<span class="font-jp font-bold">ー</span>) and small <span class="font-jp font-bold">ッ</span>!
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button onclick="app.startCustomDictationSession()" class="btn-3d flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-105 text-white font-display font-bold py-2.5 px-4 rounded-xl border-2 border-blue-800 border-b-4 text-sm">
+                🎧 Start Listen &amp; Draw / Spell
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. Single-Character Katakana Writing Quick-Launch -->
           <div class="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
             <div class="flex items-start gap-3">
               <div class="w-11 h-11 rounded-2xl bg-white border-2 border-emerald-200 flex items-center justify-center text-2xl shrink-0">✍️</div>
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-display font-bold text-base sm:text-lg text-emerald-900">Katakana Writing Practice (サ〜ト &amp; ワ)</span>
-                  <span class="text-[11px] font-bold uppercase bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full">Draw</span>
+                  <span class="font-display font-bold text-base sm:text-lg text-emerald-900">Katakana Sheet Practice (サ〜ト &amp; ワ)</span>
+                  <span class="text-[11px] font-bold uppercase bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full">11 Chars</span>
                 </div>
                 <p class="text-xs sm:text-sm text-emerald-800 font-medium mt-0.5">
                   Learn how to draw all 11 Katakana characters stroke-by-stroke, or test which ones you can already write from memory!
@@ -1892,7 +2678,7 @@
             </div>
           </div>
 
-          <!-- Optional HW #14.2 Winter Break Diary Word Bank -->
+          <!-- 5. Optional HW #14.2 Winter Break Diary Word Bank -->
           <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 space-y-3">
             <div class="flex items-start gap-3">
               <div class="w-11 h-11 rounded-2xl bg-white border-2 border-amber-200 flex items-center justify-center text-2xl shrink-0">❄️</div>
@@ -1983,10 +2769,123 @@
         });
       },
 
+      // Quick-Launch: Multi-Box Full-Word Katakana Handwriting ([ウ][マ], [ヒ][ツ][ジ], [ワ][ニ])
+      startCustomWordWritingSession(guided, singleWordId = null) {
+        SoundFX.playClick();
+        this.closeStudyModal();
+        const sec = this.getSection();
+        const pool = sec.wordWritings || [];
+        if (pool.length === 0) return;
+
+        let chosen;
+        if (singleWordId) {
+          chosen = pool.filter(w => w.id === singleWordId);
+        } else {
+          const need = this.shuffle(pool.filter(w => this.classifyItem(w.id) !== 'familiar'));
+          const fam = this.shuffle(pool.filter(w => this.classifyItem(w.id) === 'familiar'));
+          chosen = [...need, ...fam].slice(0, 5);
+        }
+
+        const questions = chosen.map(w => this.buildWordWritingQuestion(w, this.classifyItem(w.id), guided));
+        this.launchSession({
+          lessonNum: 0,
+          mode: guided ? 'word_writing_guided' : 'word_writing_memory',
+          baseTitle: guided ? '👀 Full-Word Trace' : '📝 Full-Word Memory',
+          questions,
+          newOrReviewCount: chosen.filter(w => this.classifyItem(w.id) !== 'familiar').length,
+          familiarCount: chosen.filter(w => this.classifyItem(w.id) === 'familiar').length
+        });
+      },
+
+      // Quick-Launch: 3rd Grade Kanji Stroke Writing (Guided or Memory)
+      startCustomKanjiWritingSession(guided, singleKanjiId = null) {
+        SoundFX.playClick();
+        this.closeStudyModal();
+        const sec = this.getSection();
+        const pool = sec.kanjiChars || [];
+        if (pool.length === 0) return;
+
+        let chosen;
+        if (singleKanjiId) {
+          chosen = pool.filter(k => k.id === singleKanjiId);
+        } else {
+          const need = this.shuffle(pool.filter(k => this.classifyItem(`${k.id}_write`) !== 'familiar'));
+          const fam = this.shuffle(pool.filter(k => this.classifyItem(`${k.id}_write`) === 'familiar'));
+          chosen = [...need, ...fam].slice(0, 6);
+        }
+
+        const questions = chosen.map(k =>
+          this.buildKanjiWritingQuestion(k, this.classifyItem(`${k.id}_write`), guided)
+        );
+        this.launchSession({
+          lessonNum: 0,
+          mode: guided ? 'kanji_guided' : 'kanji_memory',
+          baseTitle: guided ? '👀 3rd Grade Kanji Strokes' : '⛩️ 3rd Grade Kanji Memory',
+          questions,
+          newOrReviewCount: chosen.filter(k => this.classifyItem(`${k.id}_write`) !== 'familiar').length,
+          familiarCount: chosen.filter(k => this.classifyItem(`${k.id}_write`) === 'familiar').length
+        });
+      },
+
+      // Quick-Launch: Kun/On Reading Switch Quiz in Real Words
+      startCustomKanjiSwitchSession() {
+        SoundFX.playClick();
+        this.closeStudyModal();
+        const sec = this.getSection();
+        const switchPool = [];
+        (sec.kanjiChars || []).forEach(k => {
+          (k.switches || []).forEach((_, idx) => {
+            switchPool.push({ k, idx, id: `${k.id}_sw_${idx}` });
+          });
+        });
+        if (switchPool.length === 0) return;
+
+        const need = this.shuffle(switchPool.filter(item => this.classifyItem(item.id) !== 'familiar'));
+        const fam = this.shuffle(switchPool.filter(item => this.classifyItem(item.id) === 'familiar'));
+        const chosen = [...need, ...fam].slice(0, 8);
+        const questions = chosen.map(item =>
+          this.buildKanjiSwitchQuestion(item.k, item.idx, this.classifyItem(item.id))
+        );
+
+        this.launchSession({
+          lessonNum: 0,
+          mode: 'kanji_switch_only',
+          baseTitle: '🔄 Kun/On Reading Switch',
+          questions,
+          newOrReviewCount: chosen.filter(i => this.classifyItem(i.id) !== 'familiar').length,
+          familiarCount: chosen.filter(i => this.classifyItem(i.id) === 'familiar').length
+        });
+      },
+
+      // Quick-Launch: Audio-Only Dictation ("Listen & Draw / Spell")
+      startCustomDictationSession() {
+        SoundFX.playClick();
+        this.closeStudyModal();
+        const sec = this.getSection();
+        const pool = sec.dictations || [];
+        if (pool.length === 0) return;
+
+        const need = this.shuffle(pool.filter(d => this.classifyItem(d.id) !== 'familiar'));
+        const fam = this.shuffle(pool.filter(d => this.classifyItem(d.id) === 'familiar'));
+        const chosen = [...need, ...fam].slice(0, 8);
+        const questions = chosen.map(d => this.buildAudioDictationQuestion(d, this.classifyItem(d.id), sec));
+
+        this.launchSession({
+          lessonNum: 0,
+          mode: 'audio_dictation',
+          baseTitle: '🎧 Audio Dictation',
+          questions,
+          newOrReviewCount: chosen.filter(d => this.classifyItem(d.id) !== 'familiar').length,
+          familiarCount: chosen.filter(d => this.classifyItem(d.id) === 'familiar').length
+        });
+      },
+
       startLesson(lessonNum, mode) {
         SoundFX.playClick();
         const sec = this.getSection();
-        const TOTAL_QUESTIONS = mode === 'katakana_writing' ? 8 : 11;
+        const TOTAL_QUESTIONS = mode === 'word_writing'
+          ? 6
+          : (mode === 'katakana_writing' || mode === 'kanji_dojo' || mode === 'audio_dictation' ? 8 : 11);
         let questions = [];
         let newOrReviewCount = 0;
         let familiarCount = 0;
@@ -2009,7 +2908,6 @@
           });
         } else if (mode === 'katakana_writing') {
           // LESSON 3: Dedicated Interactive Katakana Writing Lab (Teach & Test!)
-          // Mixes characters to test/learn on the drawing pad + 2 quick reading checks
           const needWrite = this.shuffle(sec.katakana.filter(k => this.classifyItem(`${k.id}_write`) !== 'familiar'));
           const famWrite = this.shuffle(sec.katakana.filter(k => this.classifyItem(`${k.id}_write`) === 'familiar'));
           const chosenKata = [...needWrite, ...famWrite].slice(0, TOTAL_QUESTIONS);
@@ -2019,9 +2917,74 @@
             const status = this.classifyItem(wId);
             if (status === 'familiar') familiarCount++;
             else newOrReviewCount++;
-            // Start in Memory Mode so kids who already know how to write it can prove it right away,
-            // while kids still learning can tap "Show Guide" or auto-enter Guided Trace after 2 tries!
             questions.push(this.buildWritingQuestion(k, status, false));
+          });
+        } else if (mode === 'word_writing') {
+          // LESSON 6: Multi-Box Full-Word Handwriting ([ウ][マ], [ヒ][ツ][ジ], [ワ][ニ])
+          const pool = sec.wordWritings || [];
+          const needWords = this.shuffle(pool.filter(w => this.classifyItem(w.id) !== 'familiar'));
+          const famWords = this.shuffle(pool.filter(w => this.classifyItem(w.id) === 'familiar'));
+          const chosenWords = [...needWords, ...famWords].slice(0, TOTAL_QUESTIONS);
+
+          chosenWords.forEach((w) => {
+            const status = this.classifyItem(w.id);
+            if (status === 'familiar') familiarCount++;
+            else newOrReviewCount++;
+            questions.push(this.buildWordWritingQuestion(w, status, false));
+          });
+        } else if (mode === 'kanji_dojo') {
+          // LESSON 7: 3rd Grade Kanji Stroke Drawing + Kun/On Reading Switches in Real Words!
+          const kPool = sec.kanjiChars || [];
+          const needWrite = this.shuffle(kPool.filter(k => this.classifyItem(`${k.id}_write`) !== 'familiar'));
+          const famWrite = this.shuffle(kPool.filter(k => this.classifyItem(`${k.id}_write`) === 'familiar'));
+          const chosenWrite = [...needWrite, ...famWrite].slice(0, 4);
+
+          const switchPool = [];
+          kPool.forEach(k => {
+            (k.switches || []).forEach((_, idx) => {
+              switchPool.push({ k, idx, id: `${k.id}_sw_${idx}` });
+            });
+          });
+          const needSw = this.shuffle(switchPool.filter(s => this.classifyItem(s.id) !== 'familiar'));
+          const famSw = this.shuffle(switchPool.filter(s => this.classifyItem(s.id) === 'familiar'));
+          const chosenSw = [...needSw, ...famSw].slice(0, 4);
+
+          const rawQs = [];
+          chosenWrite.forEach(k => {
+            const status = this.classifyItem(`${k.id}_write`);
+            if (status === 'familiar') familiarCount++;
+            else newOrReviewCount++;
+            rawQs.push(this.buildKanjiWritingQuestion(k, status, false));
+          });
+          chosenSw.forEach(item => {
+            const status = this.classifyItem(item.id);
+            if (status === 'familiar') familiarCount++;
+            else newOrReviewCount++;
+            rawQs.push(this.buildKanjiSwitchQuestion(item.k, item.idx, status));
+          });
+          questions = this.shuffle(rawQs);
+        } else if (mode === 'audio_dictation') {
+          // LESSON 8: Audio-Only Dictation ("Listen & Draw" + "Listen & Spell" with ー & ッ!)
+          const dPool = sec.dictations || [];
+          const drawItems = dPool.filter(d => d.kind === 'dict_draw');
+          const spellItems = dPool.filter(d => d.kind === 'dict_spell');
+
+          const pickBalanced = (arr, count) => {
+            const need = this.shuffle(arr.filter(x => this.classifyItem(x.id) !== 'familiar'));
+            const fam = this.shuffle(arr.filter(x => this.classifyItem(x.id) === 'familiar'));
+            return [...need, ...fam].slice(0, count);
+          };
+
+          const chosenDict = this.shuffle([
+            ...pickBalanced(drawItems, 3),
+            ...pickBalanced(spellItems, 5)
+          ]);
+
+          chosenDict.forEach(d => {
+            const status = this.classifyItem(d.id);
+            if (status === 'familiar') familiarCount++;
+            else newOrReviewCount++;
+            questions.push(this.buildAudioDictationQuestion(d, status, sec));
           });
         } else {
           // DYNAMIC ~30% NEW/MISSED + ~70% FAMILIAR ADAPTIVE ENGINE
@@ -2043,7 +3006,7 @@
                 .map(v => ({ kind: 'vocab', id: v.id, data: v }))
             ];
           } else {
-            // master_mix: Everything together (Vocab, Katakana Reading, Katakana Writing, Animal Spelling & Zodiac Sentences)
+            // master_mix: Lesson 5 blends Lessons 1–4; Lesson 9+ Endless Quest blends ALL skills including Word Writing, Kanji & Dictation!
             allPool = [
               ...sec.vocab.map(v => ({ kind: 'vocab', id: v.id, data: v })),
               ...sec.katakana.map(k => ({ kind: 'kata_read', id: `${k.id}_read`, data: k })),
@@ -2051,6 +3014,16 @@
               ...sec.spellings.map(sp => ({ kind: 'spelling', id: sp.id, data: sp })),
               ...sec.sentences.map(s => ({ kind: 'sentence', id: s.id, data: s }))
             ];
+            if (lessonNum > 5) {
+              allPool.push(
+                ...(sec.wordWritings || []).map(w => ({ kind: 'word_write', id: w.id, data: w })),
+                ...(sec.kanjiChars || []).map(k => ({ kind: 'kanji_write', id: `${k.id}_write`, data: k })),
+                ...(sec.kanjiChars || []).flatMap(k =>
+                  (k.switches || []).map((_, idx) => ({ kind: 'kanji_switch', id: `${k.id}_sw_${idx}`, data: { k, idx } }))
+                ),
+                ...(sec.dictations || []).map(d => ({ kind: 'dictation', id: d.id, data: d }))
+              );
+            }
           }
 
           const wrongItems = this.shuffle(allPool.filter(i => this.classifyItem(i.id) === 'review'));
@@ -2101,6 +3074,14 @@
               questions.push(this.buildKatakanaReadQuestion(entry.data, fmt, entry.tag, sec.katakana));
             } else if (entry.kind === 'kata_write') {
               questions.push(this.buildWritingQuestion(entry.data, entry.tag, false));
+            } else if (entry.kind === 'word_write') {
+              questions.push(this.buildWordWritingQuestion(entry.data, entry.tag, false));
+            } else if (entry.kind === 'kanji_write') {
+              questions.push(this.buildKanjiWritingQuestion(entry.data, entry.tag, false));
+            } else if (entry.kind === 'kanji_switch') {
+              questions.push(this.buildKanjiSwitchQuestion(entry.data.k, entry.data.idx, entry.tag));
+            } else if (entry.kind === 'dictation') {
+              questions.push(this.buildAudioDictationQuestion(entry.data, entry.tag, sec));
             } else if (entry.kind === 'spelling') {
               questions.push(this.buildAnimalSpellingQuestion(entry.data, entry.tag));
             } else if (entry.kind === 'sentence') {
@@ -2343,6 +3324,128 @@
         };
       },
 
+      // Idea #1: Multi-Box Full-Word Handwriting ("See the Picture, Draw [ウ][マ] / [ヒ][ツ][ジ] / [ワ][ニ]")
+      buildWordWritingQuestion(w, tag, startGuided = false) {
+        const charObjs = w.chars.map(ch => KATAKANA_STROKE_MAP[ch]).filter(Boolean);
+        return {
+          itemId: w.id,
+          category: 'Full-Word Handwriting',
+          tag,
+          mode: 'word_writing',
+          wordObj: w,
+          charObjs,
+          startGuided,
+          instruction: startGuided
+            ? `Trace all ${w.chars.length} Katakana boxes to write "${w.en}"!`
+            : `Look at the picture and write "${w.en}" in Katakana (${w.chars.length} boxes)!`,
+          emoji: w.emoji,
+          promptMain: startGuided ? `${w.jp} (${w.en})` : w.en,
+          promptSub: `${w.hira} (${w.romaji}) • ${w.chars.length} boxes • ${w.sheetNote}`,
+          promptSubNoRomaji: `${w.chars.length}もじ (boxes) • ${w.sheetNote}`,
+          speechText: w.hira,
+          explain: `${w.emoji} "${w.en}" is written [${w.chars.join('][')}] (${w.hira} / ${w.romaji})!`
+        };
+      },
+
+      // Idea #2A: 3rd Grade Kanji Stroke Writing (Teach & Test!)
+      buildKanjiWritingQuestion(k, tag, startGuided = false) {
+        return {
+          itemId: `${k.id}_write`,
+          category: '3rd Grade Kanji',
+          tag,
+          mode: 'writing',
+          isKanjiWriting: true,
+          charObj: k,
+          startGuided,
+          instruction: startGuided
+            ? `Trace Kanji 「${k.char}」 (${k.en}) in the right stroke order!`
+            : `Write the missing Kanji for "${k.en}"!`,
+          emoji: k.emoji,
+          promptMain: startGuided ? `${k.char}  (${k.wordJp})` : k.maskedWord,
+          promptSub: `${k.hira} (${k.romaji}) • "${k.en}" • ${k.strokes.length} strokes`,
+          promptSubNoRomaji: `${k.hira} • "${k.en}" • ${k.strokes.length}かく (strokes)`,
+          speechText: k.hira,
+          explain: `Kanji 「${k.char}」 (${k.readingLabel}) means "${k.en}" and has ${k.strokes.length} strokes — as in ${k.wordJp}!`
+        };
+      },
+
+      // Idea #2B: 3rd Grade Kanji Kun/On Reading Switch in Real Words
+      buildKanjiSwitchQuestion(k, switchIdx, tag) {
+        const sw = k.switches[switchIdx];
+        const otherSw = k.switches[(switchIdx + 1) % k.switches.length];
+        const allChoices = this.shuffle([
+          { label: sw.kana, sub: sw.romaji, isCorrect: true },
+          ...sw.distractors.slice(0, 3).map(d => ({ label: d, sub: '', isCorrect: false }))
+        ]);
+
+        return {
+          itemId: `${k.id}_sw_${switchIdx}`,
+          category: 'Kun/On Reading Switch',
+          tag,
+          mode: 'choice',
+          instruction: `How do you read this word? Watch how 「${k.char}」 switches sounds!`,
+          emoji: k.emoji,
+          promptMain: sw.word,
+          promptSub: `Meaning: "${sw.en}"`,
+          promptSubNoRomaji: `いみ: "${sw.en}"`,
+          speechText: sw.kana,
+          hideAudioBeforeAnswer: true,
+          options: allChoices.map(opt => ({
+            label: opt.label,
+            sub: opt.sub,
+            subNoRomaji: '',
+            isCorrect: opt.isCorrect
+          })),
+          explain: `In ${sw.plainWord} ("${sw.en}"), 「${k.char}」 uses its ${sw.type} → "${sw.kana}"! (Compare with ${otherSw.plainWord} = "${otherSw.kana}"!)`
+        };
+      },
+
+      // Idea #4: Audio-Only Dictation ("Listen & Draw" + "Listen & Spell" without Hiragana!)
+      buildAudioDictationQuestion(d, tag, sec) {
+        if (d.kind === 'dict_draw') {
+          const k = sec.katakana.find(c => c.id === d.charId) || sec.katakana[0];
+          return {
+            itemId: d.id,
+            category: '🎧 Listen & Draw',
+            tag,
+            mode: 'writing',
+            isAudioDictation: true,
+            charObj: k,
+            startGuided: false,
+            instruction: 'Listen to the Japanese sound (no Hiragana!) and draw the Katakana!',
+            emoji: '🎧',
+            promptMain: 'Tap 🔊 & Draw!',
+            promptSub: `${k.strokes.length} strokes • Tap 🐢 Slow to hear carefully!`,
+            promptSubNoRomaji: `${k.strokes.length}かく (strokes) • 🔊 おとを きいて カタカナを かこう！`,
+            speechText: k.hira,
+            explain: `🎧 That sound was "${k.hira}" (${k.romaji}) → Katakana 「${k.char}」 (${k.exampleEmoji} ${k.exampleWord})!`
+          };
+        }
+
+        const bankTokens = this.shuffle([...d.tokens, ...d.distractors]).map((text, idx) => ({
+          uid: `ad_tok_${idx}`,
+          text
+        }));
+
+        return {
+          itemId: d.id,
+          category: '🎧 Listen & Spell',
+          tag,
+          mode: 'builder',
+          isAudioDictation: true,
+          instruction: 'Listen to the spoken word (no Hiragana!) and spell it in Katakana!',
+          emoji: '🎧',
+          promptMain: 'Tap 🔊 & Spell!',
+          promptSub: `${d.tokens.length} Katakana tiles • Listen for long 「ー」 or small 「ッ」!`,
+          promptSubNoRomaji: `${d.tokens.length}もじ • のばす「ー」や 小さい「ッ」を よく きこう！`,
+          speechText: d.hira,
+          joinWithoutSpaces: true,
+          correctTokens: d.tokens,
+          bankTokens,
+          explain: `🎧 ${d.emoji} ${d.jp} ("${d.en}", ${d.romaji})! ${d.earTip}`
+        };
+      },
+
       /* -----------------------------------------------------------------------
          LESSON TIMER & QUESTION RENDERER
          ----------------------------------------------------------------------- */
@@ -2356,9 +3459,12 @@
         }, 500);
       },
 
-      speakCurrentPrompt() {
+      speakCurrentPrompt(rate = 0.85) {
         const q = this.session.questions[this.session.currentIndex];
-        if (q && q.speechText) SoundFX.speakJapanese(q.speechText);
+        if (q && q.speechText) {
+          // Always speak on explicit button tap during Audio Dictation even if SFX was muted
+          SoundFX.speakJapanese(q.speechText, rate, !!q.isAudioDictation);
+        }
       },
 
       renderCurrentQuestion() {
@@ -2380,7 +3486,13 @@
         // Category Badge
         const catBadge = document.getElementById('q-type-badge');
         catBadge.textContent = q.category;
-        if (q.mode === 'writing') {
+        if (q.isAudioDictation) {
+          catBadge.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-100 text-sky-800';
+        } else if (q.isKanjiWriting || q.category.includes('Kun/On') || q.category.includes('Kanji')) {
+          catBadge.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-800';
+        } else if (q.mode === 'word_writing') {
+          catBadge.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-100 text-teal-800';
+        } else if (q.mode === 'writing') {
           catBadge.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800';
         } else if (q.mode === 'builder') {
           catBadge.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-700';
@@ -2391,7 +3503,7 @@
         // Adaptive Badge
         const adaptBadge = document.getElementById('q-adaptive-badge');
         if (q.isRetry) {
-          adaptBadge.textContent = q.mode === 'writing' ? '🔁 Try From Memory!' : '🔁 Try Again!';
+          adaptBadge.textContent = (q.mode === 'writing' || q.mode === 'word_writing') ? '🔁 Try From Memory!' : '🔁 Try Again!';
           adaptBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
         } else if (q.tag === 'review') {
           adaptBadge.textContent = '🎯 Practicing';
@@ -2427,17 +3539,33 @@
           subEl.classList.add('hidden');
         }
 
-        document.getElementById('btn-speak-prompt').classList.toggle('hidden', !!q.hideAudioBeforeAnswer);
+        const speakBtn = document.getElementById('btn-speak-prompt');
+        const speakLabel = document.getElementById('btn-speak-label');
+        const slowBtn = document.getElementById('btn-speak-slow');
+        speakBtn.classList.toggle('hidden', !!q.hideAudioBeforeAnswer);
+        if (speakLabel) speakLabel.classList.toggle('hidden', !q.isAudioDictation);
+        if (slowBtn) slowBtn.classList.toggle('hidden', !q.isAudioDictation);
+
         document.getElementById('feedback-box').classList.add('hidden');
 
-        // Toggle between Choice / Builder / Writing Pad
+        // Auto-speak Japanese prompt on Audio-Only Dictation questions!
+        if (q.isAudioDictation && q.speechText) {
+          setTimeout(() => {
+            if (!this.session.answered && this.session.questions[this.session.currentIndex] === q) {
+              SoundFX.speakJapanese(q.speechText, 0.84, true);
+            }
+          }, 220);
+        }
+
+        // Toggle between Choice / Builder / Writing Pad (Single Char or Multi-Box Word!)
         const optGrid = document.getElementById('options-grid');
         const builderArea = document.getElementById('builder-area');
         const writingArea = document.getElementById('writing-area');
+        const isWritingMode = q.mode === 'writing' || q.mode === 'word_writing';
 
         optGrid.classList.toggle('hidden', q.mode !== 'choice');
         builderArea.classList.toggle('hidden', q.mode !== 'builder');
-        writingArea.classList.toggle('hidden', q.mode !== 'writing');
+        writingArea.classList.toggle('hidden', !isWritingMode);
 
         if (q.mode === 'choice') {
           optGrid.innerHTML = '';
@@ -2457,18 +3585,31 @@
           });
         } else if (q.mode === 'builder') {
           this.renderBuilderUI();
-        } else if (q.mode === 'writing') {
-          WritingPad.loadCharacter(q.charObj, !!q.startGuided, (passedMemoryFirstTry) => {
+        } else if (q.mode === 'word_writing') {
+          WritingPad.loadWordSequence(q.charObjs, !!q.startGuided, (passedWordMemory) => {
             if (this.session.answered) return;
             this.session.answered = true;
-            // In explicit "Teach Me" guided lesson mode, completing the guided trace counts as completing that step
-            // (while keeping mastery in 'review' until tested from memory!)
             if (q.startGuided) {
               this.finishWritingGuidedStep(q);
             } else {
-              this.finishQuestionEvaluation(passedMemoryFirstTry, q, !passedMemoryFirstTry);
+              this.finishQuestionEvaluation(passedWordMemory, q, !passedWordMemory);
             }
           });
+        } else if (q.mode === 'writing') {
+          WritingPad.loadCharacter(
+            q.charObj,
+            !!q.startGuided,
+            (passedMemoryFirstTry) => {
+              if (this.session.answered) return;
+              this.session.answered = true;
+              if (q.startGuided) {
+                this.finishWritingGuidedStep(q);
+              } else {
+                this.finishQuestionEvaluation(passedMemoryFirstTry, q, !passedMemoryFirstTry);
+              }
+            },
+            { isAudioDictation: !!q.isAudioDictation }
+          );
         }
       },
 
@@ -2749,7 +3890,22 @@
             <strong class="font-display text-amber-700 block mb-1">❄️ Winter Break Diary Practice Complete!</strong>
             Great job!${retryNote} Now pick your favorite winter words to write your sentences and draw your picture on <strong>G3 Homework #14.2</strong>!
           `;
-        } else if (this.session.mode === 'writing_guided' || this.session.mode === 'writing_memory') {
+        } else if (this.session.mode === 'word_writing' || this.session.mode === 'word_writing_guided' || this.session.mode === 'word_writing_memory') {
+          noteEl.innerHTML = `
+            <strong class="font-display text-teal-700 block mb-1">📝 Full-Word Katakana Handwriting Complete!</strong>
+            Awesome job writing whole animal names &amp; 「ワ」 words box-by-box!${retryNote} Now you're ready to write them neatly on <strong>Worksheet #1 &amp; #2</strong>!
+          `;
+        } else if (this.session.mode === 'kanji_dojo' || this.session.mode === 'kanji_guided' || this.session.mode === 'kanji_memory' || this.session.mode === 'kanji_switch_only') {
+          noteEl.innerHTML = `
+            <strong class="font-display text-indigo-700 block mb-1">⛩️ 3rd Grade Kanji &amp; Reading Switch Complete!</strong>
+            Great Kanji strokes and Kun/On reading switches!${retryNote} Kanji written from memory without the guide graduate to <strong>💪 Familiar</strong>!
+          `;
+        } else if (this.session.mode === 'audio_dictation') {
+          noteEl.innerHTML = `
+            <strong class="font-display text-sky-700 block mb-1">🎧 Audio Dictation Ear Training Complete!</strong>
+            Sharp ears!${retryNote} Listening for long vowel bars (<strong>ー</strong>) and small bounce pauses (<strong>ッ</strong>) makes Katakana spelling super natural!
+          `;
+        } else if (this.session.mode === 'writing_guided' || this.session.mode === 'writing_memory' || this.session.mode === 'katakana_writing') {
           noteEl.innerHTML = `
             <strong class="font-display text-emerald-700 block mb-1">✍️ Katakana Writing Dojo Complete!</strong>
             Awesome handwriting practice!${retryNote} Characters drawn from memory without the guide graduate to <strong>💪 Familiar</strong>!
@@ -2786,16 +3942,20 @@
       },
 
       buildSvgForChar(k, svgId) {
-        const colors = ['#10b981', '#0ea5e9', '#8b5cf6', '#f59e0b'];
+        const colors = ['#10b981', '#0ea5e9', '#8b5cf6', '#f59e0b', '#f43f5e', '#6366f1'];
+        const total = k.strokes.length;
+        const sw = total >= 6 ? 6.8 : 7.8;
+        const rBadge = total >= 6 ? 6.8 : 7.8;
+        const fSize = total >= 6 ? 8.5 : 9.8;
         const pathsHtml = k.strokes.map((st, idx) => {
           const d = st.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt[0]} ${pt[1]}`).join(' ');
           const len = Math.ceil(WritingPad.polylineLength(st)) + 10;
           const col = colors[idx % colors.length];
           return `
-            <path d="${d}" fill="none" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
-            <path class="stroke-anim-path" data-len="${len}" data-idx="${idx}" d="${d}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="${st[0][0]}" cy="${st[0][1]}" r="8" fill="${col}" />
-            <text x="${st[0][0]}" y="${st[0][1] + 3.5}" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold" font-family="Nunito, sans-serif">${idx + 1}</text>
+            <path d="${d}" fill="none" stroke="#e2e8f0" stroke-width="${sw + 2}" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="stroke-anim-path" data-len="${len}" data-idx="${idx}" d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="${st[0][0]}" cy="${st[0][1]}" r="${rBadge}" fill="${col}" />
+            <text x="${st[0][0]}" y="${st[0][1] + fSize * 0.36}" text-anchor="middle" fill="#fff" font-size="${fSize}" font-weight="bold" font-family="Nunito, sans-serif">${idx + 1}</text>
           `;
         }).join('');
 
@@ -2833,12 +3993,14 @@
         const sec = this.getSection();
         const tabVocab = document.getElementById('tab-vocab');
         const tabKatakana = document.getElementById('tab-katakana');
+        const tabKanji = document.getElementById('tab-kanji');
         const tabWriting = document.getElementById('tab-writing');
         const tabGrammar = document.getElementById('tab-grammar');
         const body = document.getElementById('study-modal-body');
 
         tabVocab.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-sky-700';
         tabKatakana.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-emerald-700';
+        if (tabKanji) tabKanji.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-indigo-700';
         tabWriting.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-amber-600';
         tabGrammar.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-white text-purple-600';
 
@@ -2948,6 +4110,120 @@
                         <button onclick="app.startCustomWritingSession(false, '${k.id}')" class="btn-3d flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display font-bold px-3 py-1.5 rounded-xl border-2 border-indigo-200 border-b-4 text-xs">
                           🧠 Test
                         </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Multi-Box Full-Word Handwriting Picker inside Katakana Dojo -->
+              <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-3.5 space-y-2.5 mt-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h4 class="font-display font-bold text-teal-900 text-base">📝 Multi-Box Full-Word Handwriting (Q① &amp; Q②)</h4>
+                  <span class="text-xs font-bold text-teal-700">${(sec.wordWritings || []).length} Words</span>
+                </div>
+                <p class="text-xs text-teal-800">Tap any animal or 「ワ」 word below to practice writing every box in order!</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${(sec.wordWritings || []).map(w => {
+                    const wStatus = this.classifyItem(w.id);
+                    const wPill = wStatus === 'familiar' ? '💪' : (wStatus === 'review' ? '🎯' : '✨');
+                    return `
+                      <div class="bg-white border border-teal-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="text-xl shrink-0">${w.emoji}</span>
+                          <div class="truncate">
+                            <div class="font-jp font-bold text-sm text-slate-800">[${w.chars.join('][')}] <span class="text-xs">${wPill}</span></div>
+                            <div class="text-[11px] font-semibold text-slate-500 truncate">${w.en}</div>
+                          </div>
+                        </div>
+                        <div class="flex gap-1.5 shrink-0">
+                          <button onclick="app.startCustomWordWritingSession(true, '${w.id}')" class="btn-3d bg-teal-50 hover:bg-teal-100 text-teal-800 font-display font-bold px-2.5 py-1 rounded-lg border border-teal-300 border-b-2 text-[11px]">Trace</button>
+                          <button onclick="app.startCustomWordWritingSession(false, '${w.id}')" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold px-2.5 py-1 rounded-lg border border-emerald-800 border-b-2 text-[11px]">Test</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (tab === 'kanji') {
+          if (tabKanji) tabKanji.className = 'px-3 py-2 rounded-xl font-display font-bold text-xs sm:text-sm transition-colors bg-indigo-600 text-white';
+          const kList = sec.kanjiChars || [];
+
+          body.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h4 class="font-display font-bold text-indigo-900 text-base">⛩️ 3rd Grade Kanji Stroke &amp; Kun/On Switch Dojo</h4>
+                  <span class="text-xs font-bold text-indigo-700">${kList.length} Kanji</span>
+                </div>
+                <p class="text-xs sm:text-sm text-indigo-800">
+                  Watch &amp; draw each Kanji's stroke order, and tap the two word pills on each card to hear how its reading switches between words!
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                  <button onclick="app.startCustomKanjiWritingSession(true)" class="btn-3d bg-white hover:bg-indigo-100 text-indigo-800 font-display font-bold py-2 px-3 rounded-xl border-2 border-indigo-300 border-b-4 text-xs sm:text-sm">
+                    👀 Teach Strokes
+                  </button>
+                  <button onclick="app.startCustomKanjiWritingSession(false)" class="btn-3d bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold py-2 px-3 rounded-xl border-2 border-indigo-800 border-b-4 text-xs sm:text-sm">
+                    🧠 Test Memory
+                  </button>
+                  <button onclick="app.startCustomKanjiSwitchSession()" class="btn-3d bg-violet-100 hover:bg-violet-200 text-violet-900 font-display font-bold py-2 px-3 rounded-xl border-2 border-violet-300 border-b-4 text-xs sm:text-sm">
+                    🔄 Kun/On Quiz
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-3">
+                ${kList.map((k) => {
+                  const svgId = `dojo_kanji_svg_${k.id}`;
+                  const status = this.classifyItem(`${k.id}_write`);
+                  const badge = status === 'familiar'
+                    ? '<span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">💪 Can Write!</span>'
+                    : status === 'review'
+                      ? '<span class="text-[11px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">🎯 Practicing</span>'
+                      : '<span class="text-[11px] font-bold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">✨ New</span>';
+
+                  const switchPills = (k.switches || []).map(sw => `
+                    <button onclick="SoundFX.speakJapanese('${sw.kana}')" class="bg-white hover:bg-indigo-50 border border-indigo-200 rounded-xl px-2.5 py-1.5 text-left transition-colors flex items-center justify-between gap-2">
+                      <div>
+                        <div class="text-[10px] font-bold uppercase text-indigo-600">${sw.type}</div>
+                        <div class="font-jp font-bold text-xs sm:text-sm text-slate-800">${sw.plainWord} = <span class="text-indigo-700">${sw.kana}</span></div>
+                        <div class="text-[11px] text-slate-500">${sw.en}</div>
+                      </div>
+                      <span class="text-sm shrink-0">🔊</span>
+                    </button>
+                  `).join('');
+
+                  return `
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5">
+                          ${this.buildSvgForChar(k, svgId)}
+                          <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                              <span class="font-jp font-extrabold text-2xl text-slate-800">${k.char}</span>
+                              <span class="text-sm font-bold text-indigo-700">${k.readingLabel}</span>
+                              ${badge}
+                            </div>
+                            <div class="text-xs font-bold text-slate-700">${k.emoji} "${k.en}" • ${k.strokes.length} strokes</div>
+                            <p class="text-xs text-slate-500 leading-snug">${k.tip}</p>
+                          </div>
+                        </div>
+                        <div class="flex sm:flex-col gap-2 shrink-0">
+                          <button onclick="app.animateSvgCard('${svgId}', '${k.hira}')" class="btn-3d flex-1 bg-sky-50 hover:bg-sky-100 text-sky-700 font-display font-bold px-3 py-1.5 rounded-xl border-2 border-sky-200 border-b-4 text-xs">
+                            ▶ Watch
+                          </button>
+                          <button onclick="app.startCustomKanjiWritingSession(true, '${k.id}')" class="btn-3d flex-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-display font-bold px-3 py-1.5 rounded-xl border-2 border-emerald-200 border-b-4 text-xs">
+                            ✍️ Teach
+                          </button>
+                          <button onclick="app.startCustomKanjiWritingSession(false, '${k.id}')" class="btn-3d flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display font-bold px-3 py-1.5 rounded-xl border-2 border-indigo-200 border-b-4 text-xs">
+                            🧠 Test
+                          </button>
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-slate-200/80">
+                        ${switchPills}
                       </div>
                     </div>
                   `;
